@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="Play Stick Man — outrun four stick-man hunters, clear every ink dot, and grab power stars to flip the chase!" />
+  <meta name="theme-color" content="#faf6ee" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Stick Man" />
+  <meta property="og:title" content="Stick Man — Maze Chase Game" />
+  <meta property="og:description" content="Outrun the four stick-man hunters, clear every ink dot, and grab power stars to flip the chase." />
+  <meta property="og:type" content="website" />
+  <title>Stick Man — Maze Chase Game</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f1ece1;
+      --card: #fffdf9;
+      --border: #d6cfc0;
+      --fg: #18212f;
+      --muted: #5c687a;
+      --secondary: #ebe4d5;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-fg: #ffffff;
+      --overlay-bg: rgba(17, 24, 39, 0.56);
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      --warning: #d97706;
+      --success: #059669;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f131a;
+        --card: #19202b;
+        --border: #2c3648;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --secondary: #242e3e;
+        --primary: #f97316;
+        --primary-hover: #fb923c;
+        --primary-fg: #0f131a;
+        --overlay-bg: rgba(7, 10, 15, 0.68);
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        --warning: #fbbf24;
+        --success: #34d399;
+        --error: #f87171;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0f131a;
+      --card: #19202b;
+      --border: #2c3648;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --secondary: #242e3e;
+      --primary: #f97316;
+      --primary-hover: #fb923c;
+      --primary-fg: #0f131a;
+      --overlay-bg: rgba(7, 10, 15, 0.68);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --warning: #fbbf24;
+      --success: #34d399;
+      --error: #f87171;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+    }
+    .hidden { display: none !important; }
+    .flex { display: flex !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .app {
+      width: 100%;
+      max-width: 472px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    /* Header HUD */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .stat {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--fg);
+    }
+    .vdiv {
+      width: 1px;
+      height: 26px;
+      background: var(--border);
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .lives {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-right: 4px;
+    }
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 120ms ease, transform 60ms ease;
+    }
+    .icon-btn:hover { background: var(--secondary); }
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* Status strip */
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .phase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .phase-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+    .power-wrap {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .power-track {
+      width: 88px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .power-fill {
+      display: block;
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--warning);
+    }
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Stage / Canvas */
+    .stage {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+    }
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: var(--overlay-bg);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+    .modal {
+      width: 100%;
+      max-width: 310px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+    }
+    .modal-sm { max-width: 255px; }
+    .modal-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--fg);
+    }
+    .modal-title-sm { font-size: 22px; }
+    .modal-sub {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .maze-picker {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .maze-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .maze-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .maze-tab {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .maze-tab:hover { color: var(--fg); }
+    .maze-tab.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .btn-primary {
+      width: 100%;
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      background: var(--primary);
+      color: var(--primary-fg);
+      cursor: pointer;
+      transition: background-color 120ms ease, transform 60ms ease;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--bg);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--secondary); }
+    .hint {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .end-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 8px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .end-cell { display: flex; flex-direction: column; gap: 2px; }
+    .end-k { font-size: 11px; color: var(--muted); }
+    .end-v {
+      font-size: 15px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--fg);
+    }
+
+    /* Ready / Level Clear Banner */
+    .banner-wrap {
+      pointer-events: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 56%;
+      transform: translateY(-50%);
+      display: flex;
+      justify-content: center;
+    }
+    .banner-pill {
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+
+    /* Bottom controls bar */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 2px;
+    }
+    .legend {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 10px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .hunter-name { font-weight: 700; color: var(--fg); }
+    .hunter-role { color: var(--muted); font-size: 11px; }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 38px);
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .dpad-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: transform 60ms ease, background-color 80ms ease;
+    }
+    .dpad-btn:hover { background: var(--secondary); }
+    .dpad-btn:active, .dpad-btn.active { transform: scale(0.92); background: var(--secondary); }
+
+    @media (max-width: 440px) {
+      .hunter-role { display: none; }
+      .controls-bar { flex-direction: column; }
+      .legend { width: 100%; }
+      .dpad { grid-template-columns: repeat(3, 46px); gap: 5px; }
+      .dpad-btn { width: 46px; height: 46px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Score</span>
+          <span id="scoreVal" class="stat-val tabular-nums">0</span>
+        </div>
+        <div class="vdiv"></div>
+        <div class="stat">
+          <span class="stat-label">Best</span>
+          <span id="bestVal" class="stat-val tabular-nums">0</span>
+        </div>
+        <div class="vdiv"></div>
+        <div class="stat">
+          <span class="stat-label">Lvl</span>
+          <span id="levelVal" class="stat-val tabular-nums">1</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div id="livesDisplay" class="lives" aria-label="Lives remaining"></div>
+
+        <button id="themeBtn" class="icon-btn" type="button" title="Switch theme" aria-label="Switch theme">
+          <svg id="sunIcon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="moonIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="muteBtn" class="icon-btn" type="button" title="Toggle sound (M)" aria-label="Toggle sound">
+          <svg id="soundIconOn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button id="pauseBtn" class="icon-btn" type="button" title="Pause / Resume (P)" aria-label="Pause or resume">
+          <svg id="pauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <svg id="playIcon" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </button>
+
+        <button id="restartBtn" class="icon-btn" type="button" title="Restart game (R)" aria-label="Restart game">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="status">
+      <div class="status-left">
+        <span id="phaseBadge" class="phase-badge">
+          <span id="phaseDot" class="phase-dot"></span>
+          <span id="phaseLabel">Ready</span>
+        </span>
+        <span id="powerBarWrap" class="power-wrap hidden">
+          <span class="power-track"><span id="powerBarFill" class="power-fill"></span></span>
+          <span id="powerSec" class="tabular-nums" style="color:var(--fg);font-family:ui-monospace,monospace;">0.0s</span>
+        </span>
+      </div>
+      <div class="status-right tabular-nums">
+        <span id="dotsLeft">Dots: 176</span>
+        <span id="caughtVal">Caught: 0</span>
+      </div>
+    </div>
+
+    <div id="stageWrap" class="stage">
+      <canvas id="gameCanvas"></canvas>
+
+      <div id="startOverlay" class="overlay">
+        <div class="modal">
+          <div>
+            <h1 class="modal-title">STICK MAN</h1>
+            <p class="modal-sub">Outrun the four stick-man hunters, clear every ink dot, and grab power stars to flip the chase.</p>
+          </div>
+          <div class="maze-picker">
+            <span class="maze-label">Select Maze</span>
+            <div class="maze-grid">
+              <button type="button" data-maze="classic" class="maze-tab active">Classic</button>
+              <button type="button" data-maze="crossroads" class="maze-tab">Crossroads</button>
+            </div>
+          </div>
+          <button id="startBtn" class="btn-primary" type="button">Play Game</button>
+          <p class="hint">Arrows / WASD &middot; Swipe or D-pad &middot; Space to start</p>
+        </div>
+      </div>
+
+      <div id="pauseOverlay" class="overlay hidden">
+        <div class="modal modal-sm">
+          <h2 class="modal-title modal-title-sm">PAUSED</h2>
+          <p class="modal-sub">Press <strong>P</strong> or tap Resume to continue.</p>
+          <button id="resumeBtn" class="btn-primary" type="button">Resume</button>
+          <button id="pauseRestartBtn" class="btn-secondary" type="button">Restart Run</button>
+        </div>
+      </div>
+
+      <div id="gameOverOverlay" class="overlay hidden">
+        <div class="modal">
+          <div>
+            <h2 id="gameOverTitle" class="modal-title modal-title-sm">CAUGHT!</h2>
+            <p id="gameOverSub" class="modal-sub">The hunters cornered you.</p>
+          </div>
+          <div class="end-grid">
+            <div class="end-cell"><span class="end-k">Score</span><span id="endScore" class="end-v tabular-nums">0</span></div>
+            <div class="end-cell"><span class="end-k">Best</span><span id="endBest" class="end-v tabular-nums">0</span></div>
+            <div class="end-cell"><span class="end-k">Caught</span><span id="endCaught" class="end-v tabular-nums">0</span></div>
+          </div>
+          <button id="retryBtn" class="btn-primary" type="button">Play Again</button>
+          <button id="menuBtn" class="btn-secondary" type="button">Switch Maze</button>
+        </div>
+      </div>
+
+      <div id="bannerWrap" class="banner-wrap hidden">
+        <span id="bannerText" class="banner-pill">READY!</span>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#dc2626"></span><span class="hunter-name">Brutus</span><span class="hunter-role">Tracker</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#db2777"></span><span class="hunter-name">Slick</span><span class="hunter-role">Ambusher</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#0284c7"></span><span class="hunter-name">Trapper</span><span class="hunter-role">Flanker</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#d97706"></span><span class="hunter-name">Drifter</span><span class="hunter-role">Wildcard</span></div>
+      </div>
+
+      <div class="dpad" aria-label="Directional controls">
+        <div></div>
+        <button type="button" data-dir="up" class="dpad-btn" aria-label="Move up">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        </button>
+        <div></div>
+        <button type="button" data-dir="left" class="dpad-btn" aria-label="Move left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button type="button" data-dir="down" class="dpad-btn" aria-label="Move down">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <button type="button" data-dir="right" class="dpad-btn" aria-label="Move right">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== MAZE DEFINITIONS (21 x 23, verified 0 dead ends, 100% symmetric) ====================
+  const MAZE_DEFS = {
+    classic: {
+      label: 'Classic',
+      rows: [
+        "#####################",
+        "#.........#.........#",
+        "#O###.###.#.###.###O#",
+        "#.# #.# #.#.# #.# #.#",
+        "#.###.###.#.###.###.#",
+        "#...................#",
+        "#.###.#.#####.#.###.#",
+        "#.....#...#...#.....#",
+        "#####.### # ###.#####",
+        "    #.#   B   #.#    ",
+        "#####.# ##-## #.#####",
+        "T    .  #H H#  .    T",
+        "#####.# ##### #.#####",
+        "    #.#   F   #.#    ",
+        "#####.# ##### #.#####",
+        "#.........#.........#",
+        "#.###.###.#.###.###.#",
+        "#O..#.....S.....#..O#",
+        "###.#.#.#####.#.#.###",
+        "#.....#...#...#.....#",
+        "#.#######.#.#######.#",
+        "#...................#",
+        "#####################",
+      ],
+    },
+    crossroads: {
+      label: 'Crossroads',
+      rows: [
+        "#####################",
+        "#O....#.......#....O#",
+        "#.###.#.#####.#.###.#",
+        "#.###...........###.#",
+        "#...#.###.#.###.#...#",
+        "#.#.#.....#.....#.#.#",
+        "#...#.###.#.###.#...#",
+        "###.#.#       #.#.###",
+        "    #.#   B   #.#    ",
+        "###.#.# ##-## #.#.###",
+        "T  ...  #H H#  ...  T",
+        "###.### ##### ###.###",
+        "#...#     F     #...#",
+        "#.###.###.#.###.###.#",
+        "#.....#...S...#.....#",
+        "#O###.#.#####.#.###O#",
+        "#.#...#...#...#...#.#",
+        "#.#.#####.#.#####.#.#",
+        "#.#.#...........#.#.#",
+        "#.#.#.###.#.###.#.#.#",
+        "#...#.#...#...#.#...#",
+        "#.....#.......#.....#",
+        "#####################",
+      ],
+    }
+  };
+
+  // Directions ordered classically for tie-breaking: UP, LEFT, DOWN, RIGHT
+  const DIRS = {
+    none:  { x: 0,  y: 0,  name: 'none',  opp: 'none',  angle: 0 },
+    up:    { x: 0,  y: -1, name: 'up',    opp: 'down',  angle: -Math.PI / 2 },
+    left:  { x: -1, y: 0,  name: 'left',  opp: 'right', angle: Math.PI },
+    down:  { x: 0,  y: 1,  name: 'down',  opp: 'up',    angle: Math.PI / 2 },
+    right: { x: 1,  y: 0,  name: 'right', opp: 'left',  angle: 0 },
+  };
+  const DIR_ORDER = ['up', 'left', 'down', 'right'];
+
+  const TILE = 28; // Logical tile size (21 * 28 = 588, 23 * 28 = 644)
+  const COLS = 21;
+  const ROWS = 23;
+  const LOGICAL_W = COLS * TILE;
+  const LOGICAL_H = ROWS * TILE;
+
+  // Hunter definitions (distinct AI + distinct hats/weapons)
+  const HUNTER_SPECS = [
+    { id: 'brutus',  name: 'Brutus',  role: 'tracker',  lightColor: '#dc2626', darkColor: '#f87171', scatter: { x: COLS - 2, y: 1 },        releaseDots: 0,  releaseTime: 0.0, hat: 'cap' },
+    { id: 'slick',   name: 'Slick',   role: 'ambusher', lightColor: '#db2777', darkColor: '#f472b6', scatter: { x: 1,        y: 1 },        releaseDots: 0,  releaseTime: 1.2, hat: 'fedora' },
+    { id: 'trapper', name: 'Trapper', role: 'flanker',  lightColor: '#0284c7', darkColor: '#38bdf8', scatter: { x: COLS - 2, y: ROWS - 2 }, releaseDots: 16, releaseTime: 4.0, hat: 'goggles' },
+    { id: 'drifter', name: 'Drifter', role: 'wildcard', lightColor: '#d97706', darkColor: '#fbbf24', scatter: { x: 1,        y: ROWS - 2 }, releaseDots: 36, releaseTime: 7.2, hat: 'bucket' },
+  ];
+
+  const BONUS_ITEMS = [
+    { type: 'coffee',  label: 'Espresso', pts: 100 },
+    { type: 'sneaker', label: 'Sneaker',  pts: 300 },
+    { type: 'trophy',  label: 'Trophy',   pts: 500 },
+    { type: 'crown',   label: 'Crown',    pts: 1000 },
+  ];
+
+  // ==================== DOM REFERENCES ====================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const scoreVal = document.getElementById('scoreVal');
+  const bestVal = document.getElementById('bestVal');
+  const levelVal = document.getElementById('levelVal');
+  const livesDisplay = document.getElementById('livesDisplay');
+  const dotsLeftEl = document.getElementById('dotsLeft');
+  const caughtValEl = document.getElementById('caughtVal');
+  const phaseLabel = document.getElementById('phaseLabel');
+  const phaseDot = document.getElementById('phaseDot');
+  const powerBarWrap = document.getElementById('powerBarWrap');
+  const powerBarFill = document.getElementById('powerBarFill');
+  const powerSec = document.getElementById('powerSec');
+
+  const startOverlay = document.getElementById('startOverlay');
+  const pauseOverlay = document.getElementById('pauseOverlay');
+  const gameOverOverlay = document.getElementById('gameOverOverlay');
+  const bannerWrap = document.getElementById('bannerWrap');
+  const bannerText = document.getElementById('bannerText');
+
+  const startBtn = document.getElementById('startBtn');
+  const resumeBtn = document.getElementById('resumeBtn');
+  const pauseRestartBtn = document.getElementById('pauseRestartBtn');
+  const retryBtn = document.getElementById('retryBtn');
+  const menuBtn = document.getElementById('menuBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const soundIconOn = document.getElementById('soundIconOn');
+  const soundIconOff = document.getElementById('soundIconOff');
+  const pauseIcon = document.getElementById('pauseIcon');
+  const playIcon = document.getElementById('playIcon');
+  const endScore = document.getElementById('endScore');
+  const endBest = document.getElementById('endBest');
+  const endCaught = document.getElementById('endCaught');
+  const gameOverTitle = document.getElementById('gameOverTitle');
+  const gameOverSub = document.getElementById('gameOverSub');
+  const mazeTabs = Array.from(document.querySelectorAll('.maze-tab'));
+  const dpadBtns = Array.from(document.querySelectorAll('.dpad-btn'));
+
+  // ==================== THEME PALETTE ====================
+  function detectLightTheme() {
+    const dt = document.documentElement.getAttribute('data-theme');
+    if (dt === 'light') return true;
+    if (dt === 'dark') return false;
+    if (document.documentElement.classList.contains('light')) return true;
+    if (document.documentElement.classList.contains('dark')) return false;
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
+    if (bg.startsWith('#') && (bg.length === 7 || bg.length === 4)) {
+      const hex = bg.length === 4
+        ? '#' + bg[1]+bg[1]+bg[2]+bg[2]+bg[3]+bg[3]
+        : bg;
+      const r = parseInt(hex.slice(1,3), 16);
+      const g = parseInt(hex.slice(3,5), 16);
+      const b = parseInt(hex.slice(5,7), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 135;
+    }
+    if (bg.startsWith('rgb')) {
+      const nums = bg.match(/[\d.]+/g);
+      if (nums && nums.length >= 3) {
+        return (0.299 * +nums[0] + 0.587 * +nums[1] + 0.114 * +nums[2]) > 135;
+      }
+    }
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  }
+
+  let palette = {};
+  function refreshPalette() {
+    const light = detectLightTheme();
+    if (light) {
+      palette = {
+        isLight: true,
+        paper: '#faf6ee',
+        gridLine: 'rgba(100, 116, 139, 0.11)',
+        marginLine: 'rgba(220, 38, 38, 0.11)',
+        wallFill: '#e8e2d5',
+        wallStroke: '#243041',
+        wallFlash: '#059669',
+        door: '#b45309',
+        dot: '#334155',
+        dotHighlight: '#94a3b8',
+        power: '#d97706',
+        powerGlow: 'rgba(245, 158, 11, 0.25)',
+        heroInk: '#111827',
+        heroScarf: '#ea580c',
+        heroPowerAura: 'rgba(245, 158, 11, 0.30)',
+        heroPowerStroke: '#d97706',
+        frightBody: '#3b82f6',
+        frightFlash: '#dc2626',
+        frightText: '#ffffff',
+        houseBg: 'rgba(148, 163, 184, 0.14)',
+        houseLabel: 'rgba(71, 85, 105, 0.55)',
+        popupBg: 'rgba(255,255,255,0.86)',
+        popupText: '#0f172a',
+        tunnelTint: 'rgba(100, 116, 139, 0.10)',
+      };
+    } else {
+      palette = {
+        isLight: false,
+        paper: '#141922',
+        gridLine: 'rgba(148, 163, 184, 0.06)',
+        marginLine: 'rgba(248, 113, 113, 0.05)',
+        wallFill: '#1e2736',
+        wallStroke: '#64748b',
+        wallFlash: '#34d399',
+        door: '#fbbf24',
+        dot: '#cbd5e1',
+        dotHighlight: '#f8fafc',
+        power: '#fbbf24',
+        powerGlow: 'rgba(251, 191, 36, 0.28)',
+        heroInk: '#f8fafc',
+        heroScarf: '#fb923c',
+        heroPowerAura: 'rgba(251, 191, 36, 0.24)',
+        heroPowerStroke: '#fbbf24',
+        frightBody: '#60a5fa',
+        frightFlash: '#f8fafc',
+        frightText: '#0f172a',
+        houseBg: 'rgba(148, 163, 184, 0.07)',
+        houseLabel: 'rgba(148, 163, 184, 0.45)',
+        popupBg: 'rgba(15,23,42,0.86)',
+        popupText: '#f8fafc',
+        tunnelTint: 'rgba(148, 163, 184, 0.08)',
+      };
+    }
+    renderLives();
+  }
+
+  // ==================== WEB AUDIO SYNTH ====================
+  const Sound = (() => {
+    let ac = null;
+    let muted = false;
+    let wakaFlip = false;
+
+    function ensure() {
+      if (muted) return null;
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ac = new AC();
+      }
+      if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+      return ac;
+    }
+
+    function tone(freq, endFreq, dur, type = 'triangle', vol = 0.07, delay = 0) {
+      const ctxA = ensure();
+      if (!ctxA) return;
+      const t = ctxA.currentTime + delay;
+      const osc = ctxA.createOscillator();
+      const gain = ctxA.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(ctxA.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+
+    return {
+      unlock() { ensure(); },
+      setMuted(m) { muted = m; },
+      isMuted() { return muted; },
+      dot() {
+        wakaFlip = !wakaFlip;
+        const base = wakaFlip ? 390 : 470;
+        tone(base, base * 1.18, 0.055, 'triangle', 0.055);
+      },
+      power() {
+        tone(330, 520, 0.12, 'square', 0.045, 0);
+        tone(440, 660, 0.12, 'square', 0.045, 0.09);
+        tone(587, 880, 0.18, 'triangle', 0.06, 0.18);
+      },
+      catchHunter(combo) {
+        const pitch = 360 * Math.pow(1.22, combo);
+        tone(pitch, pitch * 1.9, 0.14, 'sawtooth', 0.055, 0);
+        tone(pitch * 1.5, pitch * 2.1, 0.16, 'triangle', 0.06, 0.08);
+      },
+      bonus() {
+        tone(523, 523, 0.09, 'triangle', 0.06, 0);
+        tone(659, 659, 0.09, 'triangle', 0.06, 0.07);
+        tone(784, 988, 0.16, 'triangle', 0.07, 0.14);
+      },
+      death() {
+        tone(520, 290, 0.16, 'sawtooth', 0.055, 0);
+        tone(360, 170, 0.2, 'sawtooth', 0.055, 0.15);
+        tone(220, 82, 0.34, 'triangle', 0.065, 0.33);
+      },
+      levelClear() {
+        [523, 659, 784, 1046, 784, 1046].forEach((n, i) => {
+          tone(n, n * 1.01, i === 5 ? 0.3 : 0.11, 'triangle', 0.06, i * 0.095);
+        });
+      },
+      start() {
+        [392, 494, 587, 784].forEach((n, i) => {
+          tone(n, n, 0.09, 'triangle', 0.055, i * 0.07);
+        });
+      },
+    };
+  })();
+
+  // ==================== STORAGE ====================
+  const STORE_KEY = 'stick_man_best_v1';
+  function loadBest() {
+    try { return parseInt(localStorage.getItem(STORE_KEY) || '0', 10) || 0; }
+    catch { return 0; }
+  }
+  function saveBest(v) {
+    try { localStorage.setItem(STORE_KEY, String(v)); } catch {}
+  }
+
+  // ==================== GAME STATE ====================
+  let selectedMazeKey = 'classic';
+  let grid = [];            // '#' wall, '-' door, ' ' floor, 'house' inside
+  let dots = [];            // 'none' | 'dot' | 'power'
+  let totalDots = 0;
+  let dotsRemaining = 0;
+  let dotsEaten = 0;
+  let tunnelRow = 11;
+  let doorPos = { x: 10, y: 10 };
+  let outsidePos = { x: 10, y: 9 };
+  let houseCenter = { x: 10, y: 11 };
+  let playerSpawn = { x: 10, y: 17 };
+  let bonusPos = { x: 10, y: 13 };
+  let houseTiles = [];
+
+  // Runtime state
+  let mode = 'title'; // 'title' | 'ready' | 'playing' | 'paused' | 'dying' | 'levelclear' | 'gameover'
+  let score = 0;
+  let bestScore = loadBest();
+  let level = 1;
+  let lives = 3;
+  let huntersCaught = 0;
+  let hitStop = 0;
+  let modeTimer = 0;
+  let animTime = 0;
+  let roundTime = 0;
+
+  // Wave cycle (classic scatter/chase alternation)
+  let wavePhase = 'scatter';
+  let waveTimer = 7.0;
+  let waveIndex = 0;
+  const WAVE_SCHEDULE = [
+    { phase: 'scatter', dur: 6.5 },
+    { phase: 'chase',   dur: 20.0 },
+    { phase: 'scatter', dur: 5.5 },
+    { phase: 'chase',   dur: 20.0 },
+    { phase: 'scatter', dur: 4.5 },
+    { phase: 'chase',   dur: 22.0 },
+    { phase: 'scatter', dur: 4.0 },
+    { phase: 'chase',   dur: 9999 },
+  ];
+
+  // Frightened mode
+  let frightTimer = 0;
+  let frightDuration = 7.5;
+  let comboCount = 0;
+
+  // Bonus item
+  let bonus = null; // { type, label, pts, timer }
+  let bonusSpawnsDone = 0;
+
+  // Entities
+  let player = null;
+  let hunters = [];
+  let particles = [];
+  let popups = [];
+
+  // ==================== MAZE PARSER ====================
+  function parseMaze(key) {
+    const def = MAZE_DEFS[key] || MAZE_DEFS.classic;
+    grid = [];
+    dots = [];
+    totalDots = 0;
+    dotsRemaining = 0;
+    dotsEaten = 0;
+    houseTiles = [];
+
+    for (let r = 0; r < ROWS; r++) {
+      const gRow = [];
+      const dRow = [];
+      const line = def.rows[r];
+      for (let c = 0; c < COLS; c++) {
+        const ch = line[c];
+        let tile = ' ';
+        let dot = 'none';
+        if (ch === '#') tile = '#';
+        else if (ch === '-') { tile = '-'; doorPos = { x: c, y: r }; }
+        else if (ch === 'B') { outsidePos = { x: c, y: r }; }
+        else if (ch === 'H') { tile = 'house'; houseTiles.push({ x: c, y: r }); }
+        else if (ch === 'S') { playerSpawn = { x: c, y: r }; }
+        else if (ch === 'F') { bonusPos = { x: c, y: r }; }
+        else if (ch === 'T') { tunnelRow = r; }
+        else if (ch === '.') { dot = 'dot'; totalDots++; }
+        else if (ch === 'O') { dot = 'power'; totalDots++; }
+        gRow.push(tile);
+        dRow.push(dot);
+      }
+      grid.push(gRow);
+      dots.push(dRow);
+    }
+
+    // Center inside the hunter house is directly under the door
+    houseCenter = { x: doorPos.x, y: doorPos.y + 1 };
+    if (grid[houseCenter.y]?.[houseCenter.x] !== undefined) {
+      grid[houseCenter.y][houseCenter.x] = 'house';
+    }
+    dotsRemaining = totalDots;
+  }
+
+  function isWall(c, r) {
+    if (r < 0 || r >= ROWS) return true;
+    // Wrap tunnel horizontally
+    if (c < 0 || c >= COLS) {
+      return r !== tunnelRow;
+    }
+    return grid[r][c] === '#';
+  }
+
+  function isTileOpenFor(entityType, c, r, allowDoor) {
+    if (r < 0 || r >= ROWS) return false;
+    if (c < 0 || c >= COLS) {
+      return r === tunnelRow;
+    }
+    const t = grid[r][c];
+    if (t === '#') return false;
+    if (t === '-') return !!allowDoor;
+    if (t === 'house') return entityType === 'hunter' && !!allowDoor;
+    return true;
+  }
+
+  function isInTunnel(c, r) {
+    return r === tunnelRow && (c <= 2 || c >= COLS - 3);
+  }
+
+  // ==================== ENTITY FACTORIES ====================
+  function resetEntities() {
+    roundTime = 0;
+    frightTimer = 0;
+    comboCount = 0;
+    hitStop = 0;
+    particles = [];
+    popups = [];
+    waveIndex = 0;
+    wavePhase = WAVE_SCHEDULE[0].phase;
+    waveTimer = Math.max(3.5, WAVE_SCHEDULE[0].dur - (level - 1) * 0.45);
+
+    player = {
+      x: playerSpawn.x,
+      y: playerSpawn.y,
+      dir: 'none',
+      nextDir: 'none',
+      facing: 'right',
+      walkPhase: 0,
+      stepDustTimer: 0,
+      chompTimer: 0,
+      deathProgress: 0,
+      trailX: [],
+      trailY: [],
+    };
+
+    const startOffsets = [
+      { x: outsidePos.x,     y: outsidePos.y,     state: 'active',  dir: 'left' },
+      { x: houseCenter.x,    y: houseCenter.y,    state: 'waiting', dir: 'up' },
+      { x: houseCenter.x - 1,y: houseCenter.y,    state: 'waiting', dir: 'down' },
+      { x: houseCenter.x + 1,y: houseCenter.y,    state: 'waiting', dir: 'down' },
+    ];
+
+    hunters = HUNTER_SPECS.map((spec, idx) => ({
+      ...spec,
+      x: startOffsets[idx].x,
+      y: startOffsets[idx].y,
+      dir: startOffsets[idx].dir,
+      state: startOffsets[idx].state, // 'waiting' | 'leaving' | 'active' | 'frightened' | 'eaten' | 'entering' | 'reviving'
+      reviveTimer: 0,
+      forceReverse: false,
+      walkPhase: idx * 1.4,
+      bobOffset: idx * 1.1,
+      releaseTimer: Math.max(0, spec.releaseTime - (level - 1) * 0.45),
+      lastDecisionX: -999,
+      lastDecisionY: -999,
+    }));
+  }
+
+  function startNewGame(mazeKey = selectedMazeKey) {
+    Sound.unlock();
+    selectedMazeKey = mazeKey;
+    score = 0;
+    level = 1;
+    lives = 3;
+    huntersCaught = 0;
+    bonus = null;
+    bonusSpawnsDone = 0;
+    parseMaze(selectedMazeKey);
+    resetEntities();
+    mode = 'ready';
+    modeTimer = 1.65;
+    showBanner('READY!');
+    hideOverlays();
+    updateHUD();
+    Sound.start();
+  }
+
+  function advanceLevel() {
+    level++;
+    bonus = null;
+    bonusSpawnsDone = 0;
+    parseMaze(selectedMazeKey);
+    resetEntities();
+    mode = 'ready';
+    modeTimer = 1.6;
+    showBanner(`LEVEL ${level}`);
+    updateHUD();
+  }
+
+  function hideOverlays() {
+    startOverlay.classList.add('hidden');
+    startOverlay.classList.remove('flex');
+    pauseOverlay.classList.add('hidden');
+    pauseOverlay.classList.remove('flex');
+    gameOverOverlay.classList.add('hidden');
+    gameOverOverlay.classList.remove('flex');
+  }
+
+  function showOverlay(el) {
+    el.classList.remove('hidden');
+    el.classList.add('flex');
+  }
+
+  function showBanner(text) {
+    bannerText.textContent = text;
+    bannerWrap.classList.remove('hidden');
+  }
+  function hideBanner() {
+    bannerWrap.classList.add('hidden');
+  }
+
+  // ==================== UI UPDATES ====================
+  function renderLives() {
+    const stroke = palette.heroInk || 'currentColor';
+    const scarf = palette.heroScarf || '#ea580c';
+    let html = '';
+    for (let i = 0; i < Math.max(0, lives); i++) {
+      html += `<svg width="18" height="22" viewBox="0 0 18 22" class="shrink-0">
+        <circle cx="9" cy="6" r="3.4" fill="none" stroke="${stroke}" stroke-width="1.8"/>
+        <path d="M9 9.5 L4.5 11.2" stroke="${scarf}" stroke-width="2" stroke-linecap="round"/>
+        <line x1="9" y1="9.5" x2="9" y2="15" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="9" y1="11.5" x2="13.5" y2="10" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="9" y1="15" x2="6" y2="20" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round"/>
+        <line x1="9" y1="15" x2="12.5" y2="19.5" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>`;
+    }
+    livesDisplay.innerHTML = html;
+  }
+
+  function updateHUD() {
+    scoreVal.textContent = score.toLocaleString();
+    if (score > bestScore) {
+      bestScore = score;
+      saveBest(bestScore);
+    }
+    bestVal.textContent = bestScore.toLocaleString();
+    levelVal.textContent = String(level);
+    dotsLeftEl.textContent = `Dots: ${dotsRemaining}`;
+    caughtValEl.textContent = `Caught: ${huntersCaught}`;
+    renderLives();
+
+    // Pause icon toggle
+    if (mode === 'paused') {
+      pauseIcon.classList.add('hidden');
+      playIcon.classList.remove('hidden');
+    } else {
+      pauseIcon.classList.remove('hidden');
+      playIcon.classList.add('hidden');
+    }
+
+    // Status strip
+    if (mode === 'title') {
+      phaseLabel.textContent = 'Ready';
+      phaseDot.style.background = 'var(--primary)';
+      powerBarWrap.classList.add('hidden');
+      powerBarWrap.classList.remove('flex');
+    } else if (frightTimer > 0 && (mode === 'playing' || mode === 'paused')) {
+      phaseLabel.textContent = 'Power Up!';
+      phaseDot.style.background = 'var(--warning)';
+      powerBarWrap.classList.remove('hidden');
+      powerBarWrap.classList.add('flex');
+      const pct = Math.max(0, Math.min(1, frightTimer / frightDuration));
+      powerBarFill.style.width = `${(pct * 100).toFixed(1)}%`;
+      powerBarFill.style.background = frightTimer < 2.2 ? 'var(--error)' : 'var(--warning)';
+      powerSec.textContent = `${frightTimer.toFixed(1)}s`;
+    } else if (mode === 'playing') {
+      phaseLabel.textContent = wavePhase === 'scatter' ? 'Patrol' : 'Hunt!';
+      phaseDot.style.background = wavePhase === 'scatter' ? 'var(--success)' : 'var(--error)';
+      powerBarWrap.classList.add('hidden');
+      powerBarWrap.classList.remove('flex');
+    } else if (mode === 'paused') {
+      phaseLabel.textContent = 'Paused';
+      phaseDot.style.background = 'var(--muted)';
+    } else if (mode === 'levelclear') {
+      phaseLabel.textContent = 'Cleared!';
+      phaseDot.style.background = 'var(--success)';
+      powerBarWrap.classList.add('hidden');
+      powerBarWrap.classList.remove('flex');
+    } else if (mode === 'dying') {
+      phaseLabel.textContent = 'Caught!';
+      phaseDot.style.background = 'var(--error)';
+    } else if (mode === 'gameover') {
+      phaseLabel.textContent = 'Game Over';
+      phaseDot.style.background = 'var(--error)';
+      powerBarWrap.classList.add('hidden');
+      powerBarWrap.classList.remove('flex');
+    }
+  }
+
+  // ==================== PARTICLES & POPUPS ====================
+  function spawnBurst(tx, ty, color, count = 8, speed = 2.6) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const spd = speed * (0.45 + Math.random() * 0.85);
+      particles.push({
+        x: tx,
+        y: ty,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 0.35 + Math.random() * 0.25,
+        maxLife: 0.6,
+        size: 2.1 + Math.random() * 2.2,
+        color,
+      });
+    }
+  }
+
+  function spawnPopup(tx, ty, text, color) {
+    popups.push({ x: tx, y: ty, text, color, life: 0.95, maxLife: 0.95 });
+  }
+
+  // ==================== INPUT ====================
+  function queueDirection(dirName) {
+    if (!DIRS[dirName] || dirName === 'none') return;
+    Sound.unlock();
+    if (player && (mode === 'playing' || mode === 'ready')) {
+      player.nextDir = dirName;
+      // Instant reversal mid-tile when moving
+      if (mode === 'playing' && player.dir !== 'none' && DIRS[player.dir].opp === dirName) {
+        player.dir = dirName;
+        player.facing = (dirName === 'left' || dirName === 'right') ? dirName : player.facing;
+      }
+    }
+  }
+
+  function togglePause() {
+    if (mode === 'playing') {
+      mode = 'paused';
+      showOverlay(pauseOverlay);
+      updateHUD();
+    } else if (mode === 'paused') {
+      mode = 'playing';
+      hideOverlays();
+      updateHUD();
+    }
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+      e.preventDefault();
+    }
+    if (k === 'arrowup' || k === 'w') queueDirection('up');
+    else if (k === 'arrowdown' || k === 's') queueDirection('down');
+    else if (k === 'arrowleft' || k === 'a') queueDirection('left');
+    else if (k === 'arrowright' || k === 'd') queueDirection('right');
+    else if (k === 'p') togglePause();
+    else if (k === 'm') {
+      toggleMute();
+    } else if (k === 'r' && mode !== 'title') {
+      startNewGame(selectedMazeKey);
+    } else if ((k === 'enter' || k === ' ') && (mode === 'title' || mode === 'gameover')) {
+      startNewGame(selectedMazeKey);
+    }
+  });
+
+  // D-pad buttons (pointerdown for zero latency)
+  dpadBtns.forEach(btn => {
+    const dir = btn.dataset.dir;
+    const handler = (e) => {
+      e.preventDefault();
+      btn.classList.add('active');
+      queueDirection(dir);
+    };
+    const release = () => btn.classList.remove('active');
+    btn.addEventListener('pointerdown', handler);
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointerleave', release);
+    btn.addEventListener('pointercancel', release);
+  });
+
+  // Canvas swipe controls
+  let swipeStart = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    Sound.unlock();
+    swipeStart = { x: e.clientX, y: e.clientY };
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!swipeStart) return;
+    const dx = e.clientX - swipeStart.x;
+    const dy = e.clientY - swipeStart.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist >= 22) {
+      if (Math.abs(dx) > Math.abs(dy)) queueDirection(dx > 0 ? 'right' : 'left');
+      else queueDirection(dy > 0 ? 'down' : 'up');
+      swipeStart = { x: e.clientX, y: e.clientY };
+    }
+  });
+  const endSwipe = () => { swipeStart = null; };
+  canvas.addEventListener('pointerup', endSwipe);
+  canvas.addEventListener('pointercancel', endSwipe);
+
+  function toggleMute() {
+    Sound.setMuted(!Sound.isMuted());
+    const muted = Sound.isMuted();
+    soundIconOn.classList.toggle('hidden', muted);
+    soundIconOff.classList.toggle('hidden', !muted);
+  }
+
+  muteBtn.addEventListener('click', toggleMute);
+  pauseBtn.addEventListener('click', togglePause);
+  restartBtn.addEventListener('click', () => startNewGame(selectedMazeKey));
+  startBtn.addEventListener('click', () => startNewGame(selectedMazeKey));
+  resumeBtn.addEventListener('click', togglePause);
+  pauseRestartBtn.addEventListener('click', () => startNewGame(selectedMazeKey));
+  retryBtn.addEventListener('click', () => startNewGame(selectedMazeKey));
+  menuBtn.addEventListener('click', () => {
+    mode = 'title';
+    parseMaze(selectedMazeKey);
+    resetEntities();
+    hideBanner();
+    hideOverlays();
+    showOverlay(startOverlay);
+    updateHUD();
+  });
+
+  mazeTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      selectedMazeKey = tab.dataset.maze;
+      mazeTabs.forEach(t => {
+        const active = t === tab;
+        t.classList.toggle('active', active);
+      });
+      parseMaze(selectedMazeKey);
+      resetEntities();
+      updateHUD();
+    });
+  });
+
+  // Live theme sync & manual toggle button
+  const themeBtn = document.getElementById('themeBtn');
+  const sunIcon = document.getElementById('sunIcon');
+  const moonIcon = document.getElementById('moonIcon');
+  function syncThemeIcons() {
+    const isLight = detectLightTheme();
+    if (sunIcon && moonIcon) {
+      sunIcon.classList.toggle('hidden', isLight);
+      moonIcon.classList.toggle('hidden', !isLight);
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#faf6ee' : '#141922');
+  }
+  try {
+    const savedTheme = localStorage.getItem('stick_man_theme_v1');
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  } catch {}
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = detectLightTheme() ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('stick_man_theme_v1', next); } catch {}
+      refreshPalette();
+  syncThemeIcons();
+      syncThemeIcons();
+    });
+  }
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (!document.documentElement.getAttribute('data-theme')) {
+        refreshPalette();
+        syncThemeIcons();
+      }
+    });
+  }
+  window.addEventListener('themechange', () => { refreshPalette(); syncThemeIcons(); });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // ==================== PLAYER & HUNTER MOVEMENT ====================
+  function wrapX(x) {
+    if (x < -0.5) return COLS - 0.5;
+    if (x > COLS - 0.5) return -0.5;
+    return x;
+  }
+
+  function tileDistSq(ax, ay, bx, by) {
+    const dx = ax - bx;
+    const dy = ay - by;
+    return dx * dx + dy * dy;
+  }
+
+  function wrappedDistSq(ax, ay, bx, by) {
+    const rawDx = Math.abs(ax - bx);
+    const dx = Math.min(rawDx, COLS - rawDx);
+    const dy = ay - by;
+    return dx * dx + dy * dy;
+  }
+
+  function addScore(pts) {
+    score += pts;
+    if (score > bestScore) {
+      bestScore = score;
+      saveBest(bestScore);
+    }
+  }
+
+  function consumeAt(c, r) {
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+    const d = dots[r][c];
+    if (d === 'dot') {
+      dots[r][c] = 'none';
+      dotsRemaining--;
+      dotsEaten++;
+      addScore(10);
+      player.chompTimer = 0.14;
+      spawnBurst(c, r, palette.dotHighlight, 3, 1.6);
+      Sound.dot();
+      checkBonusSpawn();
+    } else if (d === 'power') {
+      dots[r][c] = 'none';
+      dotsRemaining--;
+      dotsEaten++;
+      addScore(50);
+      player.chompTimer = 0.22;
+      spawnBurst(c, r, palette.power, 14, 3.6);
+      activatePowerMode();
+      checkBonusSpawn();
+    }
+    if (dotsRemaining <= 0) {
+      mode = 'levelclear';
+      modeTimer = 2.0;
+      frightTimer = 0;
+      showBanner('LEVEL CLEAR!');
+      Sound.levelClear();
+      updateHUD();
+    }
+  }
+
+  function checkBonusSpawn() {
+    const pct = dotsEaten / Math.max(1, totalDots);
+    if ((bonusSpawnsDone === 0 && pct >= 0.30) || (bonusSpawnsDone === 1 && pct >= 0.70)) {
+      bonusSpawnsDone++;
+      const item = BONUS_ITEMS[Math.min(BONUS_ITEMS.length - 1, Math.floor((level - 1) / 1))];
+      bonus = { ...item, timer: 10.5 };
+      spawnBurst(bonusPos.x, bonusPos.y, palette.power, 8, 2.2);
+    }
+  }
+
+  function activatePowerMode() {
+    frightDuration = Math.max(4.0, 7.8 - (level - 1) * 0.55);
+    frightTimer = frightDuration;
+    comboCount = 0;
+    Sound.power();
+    hunters.forEach(h => {
+      if (h.state === 'active' || h.state === 'frightened') {
+        h.state = 'frightened';
+        h.forceReverse = true;
+      }
+    });
+    updateHUD();
+  }
+
+  function updatePlayer(dt) {
+    const speedBase = Math.min(7.5, 6.1 + (level - 1) * 0.25);
+    const speed = frightTimer > 0 ? speedBase * 1.12 : speedBase;
+
+    if (player.chompTimer > 0) player.chompTimer -= dt;
+
+    // If stationary, see if buffered nextDir is open
+    if (player.dir === 'none') {
+      if (player.nextDir !== 'none') {
+        const nd = DIRS[player.nextDir];
+        const tc = Math.round(player.x) + nd.x;
+        const tr = Math.round(player.y) + nd.y;
+        if (isTileOpenFor('player', tc, tr, false)) {
+          player.dir = player.nextDir;
+          if (player.dir === 'left' || player.dir === 'right') player.facing = player.dir;
+        }
+      }
+      return;
+    }
+
+    let remaining = speed * dt;
+    let movedAny = false;
+    let safety = 0;
+
+    while (remaining > 0.0001 && safety++ < 6) {
+      const d = DIRS[player.dir];
+      const cx = Math.round(player.x);
+      const cy = Math.round(player.y);
+
+      // Compute distance along dir to the next integer tile center
+      let nextCenterX = cx;
+      let nextCenterY = cy;
+      if (d.x > 0) nextCenterX = Math.floor(player.x + 1e-6) + 1;
+      else if (d.x < 0) nextCenterX = Math.ceil(player.x - 1e-6) - 1;
+      else if (d.y > 0) nextCenterY = Math.floor(player.y + 1e-6) + 1;
+      else if (d.y < 0) nextCenterY = Math.ceil(player.y - 1e-6) - 1;
+
+      const distToCenter = Math.hypot(nextCenterX - player.x, nextCenterY - player.y);
+
+      // If currently sitting right at center, decide turn right now
+      if (distToCenter < 0.001) {
+        let wrappedX = cx;
+        if (cx < 0) wrappedX = COLS - 1;
+        else if (cx >= COLS) wrappedX = 0;
+        player.x = wrappedX;
+        player.y = cy;
+        consumeAt(wrappedX, cy);
+        if (mode !== 'playing') break;
+
+        // Try buffered direction first
+        if (player.nextDir !== 'none' && player.nextDir !== player.dir) {
+          const nd = DIRS[player.nextDir];
+          if (isTileOpenFor('player', wrappedX + nd.x, cy + nd.y, false)) {
+            player.dir = player.nextDir;
+            if (player.dir === 'left' || player.dir === 'right') player.facing = player.dir;
+          }
+        }
+        const cur = DIRS[player.dir];
+        if (!isTileOpenFor('player', wrappedX + cur.x, cy + cur.y, false)) {
+          player.dir = 'none';
+          break;
+        }
+        // Move forward toward the next center in next iteration
+        const step = Math.min(remaining, 1.0);
+        player.x = wrapX(player.x + cur.x * step);
+        player.y += cur.y * step;
+        remaining -= step;
+        movedAny = true;
+      } else if (remaining >= distToCenter) {
+        player.x = nextCenterX;
+        player.y = nextCenterY;
+        remaining -= distToCenter;
+        movedAny = true;
+        // Wrap tunnel at edges
+        if (player.x < -0.01) player.x = COLS - 1;
+        else if (player.x > COLS - 0.99) player.x = 0;
+        const wc = Math.round(player.x);
+        const wr = Math.round(player.y);
+        consumeAt(wc, wr);
+        if (mode !== 'playing') break;
+
+        // Try turn at center
+        if (player.nextDir !== 'none' && player.nextDir !== player.dir) {
+          const nd = DIRS[player.nextDir];
+          if (isTileOpenFor('player', wc + nd.x, wr + nd.y, false)) {
+            player.dir = player.nextDir;
+            if (player.dir === 'left' || player.dir === 'right') player.facing = player.dir;
+          }
+        }
+        const cur = DIRS[player.dir];
+        if (!isTileOpenFor('player', wc + cur.x, wr + cur.y, false)) {
+          player.dir = 'none';
+          break;
+        }
+      } else {
+        player.x = wrapX(player.x + d.x * remaining);
+        player.y += d.y * remaining;
+        remaining = 0;
+        movedAny = true;
+      }
+    }
+
+    if (movedAny) {
+      player.walkPhase += dt * speed * 3.1;
+      player.stepDustTimer -= dt;
+      if (player.stepDustTimer <= 0) {
+        player.stepDustTimer = frightTimer > 0 ? 0.08 : 0.14;
+        particles.push({
+          x: player.x - DIRS[player.dir || 'right'].x * 0.22 + (Math.random() - 0.5) * 0.15,
+          y: player.y + 0.34,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: -0.25,
+          life: 0.25,
+          maxLife: 0.25,
+          size: frightTimer > 0 ? 2.6 : 1.8,
+          color: frightTimer > 0 ? palette.power : palette.dotHighlight,
+        });
+      }
+    }
+
+    // Bonus pickup check
+    if (bonus && tileDistSq(player.x, player.y, bonusPos.x, bonusPos.y) < 0.42) {
+      addScore(bonus.pts);
+      spawnPopup(bonusPos.x, bonusPos.y - 0.35, `+${bonus.pts}`, palette.power);
+      spawnBurst(bonusPos.x, bonusPos.y, palette.power, 14, 3.0);
+      Sound.bonus();
+      bonus = null;
+      updateHUD();
+    }
+  }
+
+  function getHunterTarget(h) {
+    if (h.state === 'eaten') return { x: outsidePos.x, y: outsidePos.y };
+    if (wavePhase === 'scatter') return h.scatter;
+
+    const pd = DIRS[player.dir] || DIRS.right;
+    if (h.role === 'tracker') {
+      return { x: player.x, y: player.y };
+    }
+    if (h.role === 'ambusher') {
+      return { x: player.x + pd.x * 4, y: player.y + pd.y * 4 };
+    }
+    if (h.role === 'flanker') {
+      const brutus = hunters[0];
+      const ax = player.x + pd.x * 2;
+      const ay = player.y + pd.y * 2;
+      return { x: ax + (ax - brutus.x), y: ay + (ay - brutus.y) };
+    }
+    // wildcard (Drifter)
+    if (tileDistSq(h.x, h.y, player.x, player.y) > 49) {
+      return { x: player.x, y: player.y };
+    }
+    return h.scatter;
+  }
+
+  function pickHunterDir(h, c, r) {
+    const opp = DIRS[h.dir]?.opp || 'none';
+    const allowDoor = (h.state === 'eaten' || h.state === 'leaving');
+    let choices = [];
+
+    for (const dn of DIR_ORDER) {
+      if (dn === opp && !h.forceReverse) continue;
+      const d = DIRS[dn];
+      if (isTileOpenFor('hunter', c + d.x, r + d.y, allowDoor)) {
+        choices.push(dn);
+      }
+    }
+    h.forceReverse = false;
+
+    if (choices.length === 0) {
+      if (opp !== 'none' && isTileOpenFor('hunter', c + DIRS[opp].x, r + DIRS[opp].y, allowDoor)) {
+        return opp;
+      }
+      for (const dn of DIR_ORDER) {
+        if (isTileOpenFor('hunter', c + DIRS[dn].x, r + DIRS[dn].y, allowDoor)) return dn;
+      }
+      return h.dir;
+    }
+
+    if (h.state === 'frightened') {
+      return choices[Math.floor(Math.random() * choices.length)];
+    }
+
+    const target = getHunterTarget(h);
+    let bestDir = choices[0];
+    let bestDist = Infinity;
+    for (const dn of choices) {
+      const d = DIRS[dn];
+      let nx = c + d.x;
+      const ny = r + d.y;
+      if (nx < 0) nx = COLS - 1;
+      if (nx >= COLS) nx = 0;
+      const dist = tileDistSq(nx, ny, target.x, target.y);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestDir = dn;
+      }
+    }
+    return bestDir;
+  }
+
+  function updateHunters(dt) {
+    const baseSpeed = Math.min(6.7, 5.2 + (level - 1) * 0.28);
+
+    hunters.forEach((h) => {
+      // Waiting inside house
+      if (h.state === 'waiting') {
+        h.walkPhase += dt * 4.5;
+        h.releaseTimer -= dt;
+        if (h.releaseTimer <= 0 || dotsEaten >= h.releaseDots) {
+          h.state = 'leaving';
+        }
+        return;
+      }
+
+      // Reviving inside house briefly after being eaten
+      if (h.state === 'reviving') {
+        h.reviveTimer -= dt;
+        if (h.reviveTimer <= 0) {
+          h.state = 'leaving';
+        }
+        return;
+      }
+
+      // Leaving house straight to outsidePos
+      if (h.state === 'leaving') {
+        const leaveSpeed = 3.8;
+        const dxCenter = houseCenter.x - h.x;
+        if (Math.abs(dxCenter) > 0.04) {
+          const step = Math.min(Math.abs(dxCenter), leaveSpeed * dt);
+          h.x += Math.sign(dxCenter) * step;
+          h.dir = dxCenter > 0 ? 'right' : 'left';
+        } else {
+          h.x = houseCenter.x;
+          const dyOut = outsidePos.y - h.y;
+          if (Math.abs(dyOut) > 0.04) {
+            const step = Math.min(Math.abs(dyOut), leaveSpeed * dt);
+            h.y += Math.sign(dyOut) * step;
+            h.dir = 'up';
+          } else {
+            h.y = outsidePos.y;
+            h.dir = Math.random() < 0.5 ? 'left' : 'right';
+            h.state = frightTimer > 0 ? 'frightened' : 'active';
+            h.lastDecisionX = -999;
+          }
+        }
+        h.walkPhase += dt * 11;
+        return;
+      }
+
+      // Entering house down through door when eaten
+      if (h.state === 'entering') {
+        const enterSpeed = 7.5;
+        const dyIn = houseCenter.y - h.y;
+        if (Math.abs(dyIn) > 0.05) {
+          h.x = outsidePos.x;
+          const step = Math.min(Math.abs(dyIn), enterSpeed * dt);
+          h.y += Math.sign(dyIn) * step;
+          h.dir = 'down';
+        } else {
+          h.y = houseCenter.y;
+          h.state = 'reviving';
+          h.reviveTimer = 0.55;
+          spawnBurst(h.x, h.y, getHunterColor(h), 8, 2.2);
+        }
+        h.walkPhase += dt * 14;
+        return;
+      }
+
+      // Speed calculation
+      let speed = baseSpeed;
+      if (h.state === 'eaten') speed = 10.6;
+      else if (h.state === 'frightened') speed = baseSpeed * 0.62;
+      else if (isInTunnel(Math.round(h.x), Math.round(h.y))) speed = baseSpeed * 0.58;
+
+      // Slight personality boost for Brutus as dots dwindle
+      if (h.role === 'tracker' && h.state === 'active' && dotsRemaining < 25) {
+        speed *= 1.07;
+      }
+
+      if (h.forceReverse && h.dir !== 'none') {
+        h.dir = DIRS[h.dir].opp;
+        h.forceReverse = false;
+        h.lastDecisionX = -999;
+      }
+
+      let remaining = speed * dt;
+      let safety = 0;
+
+      while (remaining > 0.0001 && safety++ < 6) {
+        const d = DIRS[h.dir];
+        if (!d || h.dir === 'none') { h.dir = 'left'; break; }
+
+        let nextCX = Math.round(h.x);
+        let nextCY = Math.round(h.y);
+        if (d.x > 0) nextCX = Math.floor(h.x + 1e-6) + 1;
+        else if (d.x < 0) nextCX = Math.ceil(h.x - 1e-6) - 1;
+        else if (d.y > 0) nextCY = Math.floor(h.y + 1e-6) + 1;
+        else if (d.y < 0) nextCY = Math.ceil(h.y - 1e-6) - 1;
+
+        const dist = Math.hypot(nextCX - h.x, nextCY - h.y);
+
+        if (dist < 0.001) {
+          let wc = Math.round(h.x);
+          if (wc < 0) wc = COLS - 1;
+          else if (wc >= COLS) wc = 0;
+          const wr = Math.round(h.y);
+          h.x = wc;
+          h.y = wr;
+
+          if (h.state === 'eaten' && wc === outsidePos.x && wr === outsidePos.y) {
+            h.state = 'entering';
+            break;
+          }
+
+          h.dir = pickHunterDir(h, wc, wr);
+          const nd = DIRS[h.dir];
+          const step = Math.min(remaining, 1.0);
+          h.x = wrapX(h.x + nd.x * step);
+          h.y += nd.y * step;
+          remaining -= step;
+        } else if (remaining >= dist) {
+          h.x = nextCX;
+          h.y = nextCY;
+          remaining -= dist;
+          if (h.x < -0.01) h.x = COLS - 1;
+          else if (h.x > COLS - 0.99) h.x = 0;
+          const wc = Math.round(h.x);
+          const wr = Math.round(h.y);
+
+          if (h.state === 'eaten' && wc === outsidePos.x && wr === outsidePos.y) {
+            h.state = 'entering';
+            break;
+          }
+          h.dir = pickHunterDir(h, wc, wr);
+        } else {
+          h.x = wrapX(h.x + d.x * remaining);
+          h.y += d.y * remaining;
+          remaining = 0;
+        }
+      }
+
+      h.walkPhase += dt * (h.state === 'frightened' ? 19 : speed * 2.9);
+
+      // Collision with player
+      if (mode === 'playing' && wrappedDistSq(player.x, player.y, h.x, h.y) < 0.34) {
+        if (h.state === 'frightened') {
+          h.state = 'eaten';
+          huntersCaught++;
+          const pts = 200 * Math.pow(2, comboCount);
+          comboCount = Math.min(3, comboCount + 1);
+          addScore(pts);
+          spawnPopup(h.x, h.y - 0.4, `+${pts}`, palette.power);
+          spawnBurst(h.x, h.y, getHunterColor(h), 16, 3.8);
+          hitStop = 0.085;
+          Sound.catchHunter(comboCount - 1);
+          updateHUD();
+        } else if (h.state === 'active') {
+          triggerPlayerCaught();
+        }
+      }
+    });
+  }
+
+  function triggerPlayerCaught() {
+    mode = 'dying';
+    modeTimer = 1.45;
+    player.deathProgress = 0;
+    frightTimer = 0;
+    spawnBurst(player.x, player.y, palette.heroScarf, 18, 3.5);
+    Sound.death();
+    updateHUD();
+  }
+
+  // ==================== MAIN UPDATE ====================
+  function update(dt) {
+    animTime += dt;
+
+    // Always animate particles & popups softly
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.94;
+      p.vy *= 0.94;
+    }
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const pp = popups[i];
+      pp.life -= dt;
+      pp.y -= dt * 1.1;
+      if (pp.life <= 0) popups.splice(i, 1);
+    }
+
+    if (mode === 'title') {
+      // Lively idle animations on start screen
+      player.walkPhase += dt * 7;
+      hunters.forEach(h => h.walkPhase += dt * 5.5);
+      return;
+    }
+
+    if (mode === 'paused' || mode === 'gameover') return;
+
+    if (hitStop > 0) {
+      hitStop -= dt;
+      return;
+    }
+
+    if (mode === 'ready') {
+      modeTimer -= dt;
+      player.walkPhase += dt * 5;
+      hunters.forEach(h => h.walkPhase += dt * 4);
+      if (modeTimer <= 0) {
+        mode = 'playing';
+        hideBanner();
+        updateHUD();
+      }
+      return;
+    }
+
+    if (mode === 'dying') {
+      modeTimer -= dt;
+      player.deathProgress = Math.min(1, 1 - modeTimer / 1.45);
+      if (modeTimer <= 0) {
+        lives--;
+        if (lives <= 0) {
+          mode = 'gameover';
+          endScore.textContent = score.toLocaleString();
+          endBest.textContent = bestScore.toLocaleString();
+          endCaught.textContent = String(huntersCaught);
+          gameOverTitle.textContent = 'CAUGHT!';
+          gameOverSub.textContent = `You reached Level ${level} with ${dotsEaten} dots cleared.`;
+          showOverlay(gameOverOverlay);
+          updateHUD();
+        } else {
+          resetEntities();
+          mode = 'ready';
+          modeTimer = 1.4;
+          showBanner('READY!');
+          updateHUD();
+        }
+      }
+      return;
+    }
+
+    if (mode === 'levelclear') {
+      modeTimer -= dt;
+      if (modeTimer <= 0) {
+        advanceLevel();
+      }
+      return;
+    }
+
+    // Playing state
+    roundTime += dt;
+
+    if (frightTimer > 0) {
+      frightTimer -= dt;
+      if (frightTimer <= 0) {
+        frightTimer = 0;
+        hunters.forEach(h => {
+          if (h.state === 'frightened') h.state = 'active';
+        });
+      }
+    } else {
+      // Advance scatter/chase wave cycle only when not frightened
+      waveTimer -= dt;
+      if (waveTimer <= 0 && waveIndex < WAVE_SCHEDULE.length - 1) {
+        waveIndex++;
+        wavePhase = WAVE_SCHEDULE[waveIndex].phase;
+        waveTimer = Math.max(3.0, WAVE_SCHEDULE[waveIndex].dur - (level - 1) * 0.4);
+        hunters.forEach(h => {
+          if (h.state === 'active') h.forceReverse = true;
+        });
+      }
+    }
+
+    if (bonus) {
+      bonus.timer -= dt;
+      if (bonus.timer <= 0) bonus = null;
+    }
+
+    updatePlayer(dt);
+    if (mode === 'playing') {
+      updateHunters(dt);
+    }
+    updateHUD();
+  }
+
+  // ==================== RENDERING ====================
+  function getHunterColor(h) {
+    return palette.isLight ? h.lightColor : h.darkColor;
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = LOGICAL_W * dpr;
+    canvas.height = LOGICAL_H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function tx(c) { return c * TILE + TILE / 2; }
+  function ty(r) { return r * TILE + TILE / 2; }
+
+  function drawBackground() {
+    ctx.fillStyle = palette.paper;
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    // Subtle sketchbook / graph-paper lines
+    ctx.strokeStyle = palette.gridLine;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= LOGICAL_W; x += TILE) {
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, LOGICAL_H);
+    }
+    for (let y = 0; y <= LOGICAL_H; y += TILE) {
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(LOGICAL_W, y + 0.5);
+    }
+    ctx.stroke();
+
+    // Subtle vertical margin accent on sketchbook light mode
+    if (palette.isLight) {
+      ctx.strokeStyle = palette.marginLine;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(TILE * 0.5, 0);
+      ctx.lineTo(TILE * 0.5, LOGICAL_H);
+      ctx.moveTo(LOGICAL_W - TILE * 0.5, 0);
+      ctx.lineTo(LOGICAL_W - TILE * 0.5, LOGICAL_H);
+      ctx.stroke();
+    }
+
+    // Tunnel subtle shading
+    ctx.fillStyle = palette.tunnelTint;
+    ctx.fillRect(0, tunnelRow * TILE, TILE * 2.5, TILE);
+    ctx.fillRect((COLS - 2.5) * TILE, tunnelRow * TILE, TILE * 2.5, TILE);
+
+    // Hunter house floor tint & subtle label
+    if (houseTiles.length > 0) {
+      ctx.fillStyle = palette.houseBg;
+      const hx = (houseCenter.x - 1) * TILE;
+      const hy = houseCenter.y * TILE;
+      ctx.fillRect(hx, hy, TILE * 3, TILE);
+    }
+  }
+
+  function drawMaze() {
+    const flash = mode === 'levelclear' && Math.floor(animTime * 8) % 2 === 0;
+    const strokeCol = flash ? palette.wallFlash : palette.wallStroke;
+
+    // 1. Subtle wall fills with slightly rounded edges
+    ctx.fillStyle = palette.wallFill;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (grid[r][c] !== '#') continue;
+        // Skip far exterior pockets that aren't touching any corridor for a super sleek look
+        ctx.fillRect(c * TILE + 1, r * TILE + 1, TILE - 2, TILE - 2);
+      }
+    }
+
+    // 2. Seamless outer wall ink borders (only draw edges facing non-wall tiles!)
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const pad = 2.5;
+    ctx.beginPath();
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (grid[r][c] !== '#') continue;
+        const x = c * TILE;
+        const y = r * TILE;
+        const nTop = r > 0 && grid[r - 1][c] === '#';
+        const nBot = r < ROWS - 1 && grid[r + 1][c] === '#';
+        const nLeft = c > 0 && grid[r][c - 1] === '#';
+        const nRight = c < COLS - 1 && grid[r][c + 1] === '#';
+
+        // Top edge
+        if (!nTop && r > 0) {
+          ctx.moveTo(x + (nLeft ? 0 : pad), y + pad);
+          ctx.lineTo(x + TILE - (nRight ? 0 : pad), y + pad);
+        } else if (r === 0) {
+          // Outer top frame
+          ctx.moveTo(x, y + pad);
+          ctx.lineTo(x + TILE, y + pad);
+        }
+        // Bottom edge
+        if (!nBot && r < ROWS - 1) {
+          ctx.moveTo(x + (nLeft ? 0 : pad), y + TILE - pad);
+          ctx.lineTo(x + TILE - (nRight ? 0 : pad), y + TILE - pad);
+        } else if (r === ROWS - 1) {
+          ctx.moveTo(x, y + TILE - pad);
+          ctx.lineTo(x + TILE, y + TILE - pad);
+        }
+        // Left edge
+        if (!nLeft && c > 0) {
+          ctx.moveTo(x + pad, y + (nTop ? 0 : pad));
+          ctx.lineTo(x + pad, y + TILE - (nBot ? 0 : pad));
+        } else if (c === 0) {
+          ctx.moveTo(x + pad, y);
+          ctx.lineTo(x + pad, y + TILE);
+        }
+        // Right edge
+        if (!nRight && c < COLS - 1) {
+          ctx.moveTo(x + TILE - pad, y + (nTop ? 0 : pad));
+          ctx.lineTo(x + TILE - pad, y + TILE - (nBot ? 0 : pad));
+        } else if (c === COLS - 1) {
+          ctx.moveTo(x + TILE - pad, y);
+          ctx.lineTo(x + TILE - pad, y + TILE);
+        }
+      }
+    }
+    ctx.stroke();
+
+    // 3. Door barrier
+    const dx = doorPos.x * TILE;
+    const dy = doorPos.y * TILE + TILE / 2;
+    ctx.save();
+    ctx.strokeStyle = palette.door;
+    ctx.lineWidth = 4;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(dx + 2, dy);
+    ctx.lineTo(dx + TILE - 2, dy);
+    ctx.stroke();
+    ctx.restore();
+
+    // Tiny tunnel arrows on edges
+    ctx.save();
+    ctx.fillStyle = palette.houseLabel;
+    const arrowY = ty(tunnelRow);
+    const pulse = Math.sin(animTime * 4) * 1.5;
+    // Left chevron
+    ctx.beginPath();
+    ctx.moveTo(9 + pulse, arrowY - 4);
+    ctx.lineTo(4 + pulse, arrowY);
+    ctx.lineTo(9 + pulse, arrowY + 4);
+    ctx.strokeStyle = palette.houseLabel;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    // Right chevron
+    ctx.beginPath();
+    ctx.moveTo(LOGICAL_W - 9 - pulse, arrowY - 4);
+    ctx.lineTo(LOGICAL_W - 4 - pulse, arrowY);
+    ctx.lineTo(LOGICAL_W - 9 - pulse, arrowY + 4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawDots() {
+    const pulse = 1 + Math.sin(animTime * 6.5) * 0.18;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const d = dots[r][c];
+        if (d === 'none') continue;
+        const cx = tx(c);
+        const cy = ty(r);
+        if (d === 'dot') {
+          ctx.fillStyle = palette.dot;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 3.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = palette.dotHighlight;
+          ctx.beginPath();
+          ctx.arc(cx - 0.8, cy - 0.8, 0.95, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (d === 'power') {
+          // Soft outer ring pulse
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.fillStyle = palette.powerGlow;
+          ctx.beginPath();
+          ctx.arc(0, 0, 10.5 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Rotating 4-point Power Star
+          ctx.rotate(animTime * 1.4);
+          ctx.scale(pulse, pulse);
+          ctx.fillStyle = palette.power;
+          ctx.strokeStyle = palette.heroInk;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const rad = i % 2 === 0 ? 7.8 : 3.2;
+            const a = (i * Math.PI) / 4;
+            if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+  }
+
+  function drawBonus() {
+    if (!bonus) return;
+    const cx = tx(bonusPos.x);
+    const cy = ty(bonusPos.y) + Math.sin(animTime * 6) * 2.2;
+    const blink = bonus.timer < 2.5 && Math.floor(animTime * 10) % 2 === 0;
+    if (blink) return;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = palette.powerGlow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (bonus.type === 'coffee') {
+      // Cup
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-6, -3, 11, 9, 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(6, 1.5, 2.5, -Math.PI/2, Math.PI/2);
+      ctx.stroke();
+      // Steam
+      ctx.strokeStyle = palette.heroInk;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-2, -6); ctx.quadraticCurveTo(-4, -9, -1, -11);
+      ctx.moveTo(2, -6);  ctx.quadraticCurveTo(4, -9, 1, -11);
+      ctx.stroke();
+    } else if (bonus.type === 'sneaker') {
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = palette.heroInk;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-8, 4); ctx.lineTo(-8, -2); ctx.lineTo(-2, -5);
+      ctx.lineTo(2, 0); ctx.lineTo(9, 1); ctx.lineTo(9, 5); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#fef9c3';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(9, 4); ctx.stroke();
+    } else if (bonus.type === 'trophy') {
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-6, -6); ctx.lineTo(6, -6); ctx.lineTo(4, 2); ctx.lineTo(-4, 2); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillRect(-1.5, 2, 3, 4);
+      ctx.fillRect(-5, 6, 10, 2.5);
+    } else {
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-8, 5); ctx.lineTo(-8, -4); ctx.lineTo(-3, 0);
+      ctx.lineTo(0, -6); ctx.lineTo(3, 0); ctx.lineTo(8, -4); ctx.lineTo(8, 5); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ==================== STICK-MAN HERO ====================
+  function drawHeroStickman() {
+    const cx = tx(player.x);
+    const cy = ty(player.y);
+    const powered = frightTimer > 0;
+    const isMoving = player.dir !== 'none' || mode === 'title';
+    const swing = isMoving ? Math.sin(player.walkPhase) : 0;
+    const bounce = isMoving ? Math.abs(Math.cos(player.walkPhase)) * 1.8 : 0;
+    const faceDir = player.facing === 'left' ? -1 : 1;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Dying spin/collapse animation
+    if (mode === 'dying') {
+      const p = player.deathProgress;
+      ctx.rotate(p * Math.PI * 3.5);
+      ctx.scale(1 - p * 0.45, 1 - p * 0.45);
+      ctx.globalAlpha = Math.max(0.15, 1 - p * 0.85);
+    }
+
+    // Power-up aura ring
+    if (powered && mode !== 'dying') {
+      const auraR = 15 + Math.sin(animTime * 16) * 2.5;
+      ctx.fillStyle = palette.heroPowerAura;
+      ctx.beginPath();
+      ctx.arc(0, 0, auraR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = palette.heroPowerStroke;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(0, 0, auraR, animTime * 4, animTime * 4 + Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Slight forward lean while running
+    const lean = isMoving ? faceDir * 0.14 : 0;
+    ctx.translate(0, -bounce);
+    ctx.rotate(lean);
+
+    // Shadow on paper
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.beginPath();
+    ctx.ellipse(0, 11 + bounce, 6.5, 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Flowing scarf / headband behind head
+    const wave1 = Math.sin(animTime * 13) * 2.8;
+    const wave2 = Math.cos(animTime * 10) * 3.5;
+    ctx.strokeStyle = powered ? palette.power : palette.heroScarf;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-faceDir * 2.2, -3.5);
+    ctx.quadraticCurveTo(-faceDir * 8, -4.5 + wave1, -faceDir * 13, -1 + wave2);
+    ctx.stroke();
+
+    const ink = palette.heroInk;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Legs (articulated knees)
+    const lHip = { x: 0, y: 3 };
+    const leg1X = swing * 5.8;
+    const leg2X = -swing * 5.8;
+    const leg1KneeX = leg1X * 0.65 + faceDir * 1.4;
+    const leg2KneeX = leg2X * 0.65 + faceDir * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(lHip.x, lHip.y);
+    ctx.lineTo(leg1KneeX, 7.2);
+    ctx.lineTo(leg1X, 11.2 - Math.max(0, swing) * 1.8);
+    ctx.moveTo(lHip.x, lHip.y);
+    ctx.lineTo(leg2KneeX, 7.2);
+    ctx.lineTo(leg2X, 11.2 - Math.max(0, -swing) * 1.8);
+    ctx.stroke();
+
+    // Torso
+    ctx.beginPath();
+    ctx.moveTo(0, -3);
+    ctx.lineTo(0, 3.2);
+    ctx.stroke();
+
+    // Arms
+    const arm1X = -swing * 5.2;
+    const arm2X = swing * 5.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -1.6);
+    ctx.lineTo(arm1X, 2.2 - Math.abs(arm1X) * 0.2);
+    ctx.moveTo(0, -1.6);
+    ctx.lineTo(arm2X, 2.2 - Math.abs(arm2X) * 0.2);
+    ctx.stroke();
+
+    // Power-up ink hammer held in front hand!
+    if (powered && mode !== 'dying') {
+      ctx.save();
+      ctx.translate(arm2X, 1.5);
+      ctx.rotate(faceDir * (0.4 + Math.sin(animTime * 22) * 0.35));
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(faceDir * 6, -7); ctx.stroke();
+      ctx.fillStyle = palette.power;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(faceDir * 5 - 3, -10.5, 6, 5);
+      ctx.strokeRect(faceDir * 5 - 3, -10.5, 6, 5);
+      ctx.restore();
+    }
+
+    // Head
+    ctx.fillStyle = palette.paper;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, -7.2, 4.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Expressive eyes
+    const lookX = player.dir === 'left' ? -1.4 : player.dir === 'right' ? 1.4 : faceDir * 1.1;
+    const lookY = player.dir === 'up' ? -1.2 : player.dir === 'down' ? 1.1 : 0;
+    if (mode === 'dying') {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-2.6, -8.5); ctx.lineTo(-0.8, -6.7);
+      ctx.moveTo(-0.8, -8.5); ctx.lineTo(-2.6, -6.7);
+      ctx.moveTo(0.8, -8.5); ctx.lineTo(2.6, -6.7);
+      ctx.moveTo(2.6, -8.5); ctx.lineTo(0.8, -6.7);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.arc(-1.2 + lookX, -7.2 + lookY, 1.05, 0, Math.PI * 2);
+      ctx.arc(1.8 + lookX, -7.2 + lookY, 1.05, 0, Math.PI * 2);
+      ctx.fill();
+      // Determined brows when powered up
+      if (powered) {
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-2.8 + lookX, -9.8); ctx.lineTo(-0.3 + lookX, -8.6);
+        ctx.moveTo(3.2 + lookX, -9.8); ctx.lineTo(0.8 + lookX, -8.6);
+        ctx.stroke();
+      }
+      // Subtle chomp smile / "o" mouth
+      if (player.chompTimer > 0) {
+        ctx.beginPath();
+        ctx.arc(0.3 + lookX * 0.8, -4.6 + lookY * 0.5, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // ==================== STICK-MAN HUNTERS ====================
+  function drawHunter(h) {
+    const cx = tx(h.x);
+    let cy = ty(h.y);
+
+    if (h.state === 'waiting' || h.state === 'reviving') {
+      cy += Math.sin(animTime * 6 + h.bobOffset) * 2.5;
+    }
+
+    const isFright = h.state === 'frightened';
+    const isEaten = h.state === 'eaten' || h.state === 'entering';
+    const flashWhite = isFright && frightTimer < 2.2 && Math.floor(animTime * 9) % 2 === 0;
+    const baseColor = isFright
+      ? (flashWhite ? palette.frightFlash : palette.frightBody)
+      : getHunterColor(h);
+
+    const d = DIRS[h.dir] || DIRS.left;
+    const faceDir = d.x < 0 ? -1 : 1;
+    const swing = Math.sin(h.walkPhase);
+    const bounce = Math.abs(Math.cos(h.walkPhase)) * 1.4;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Eaten state: zipping back as wide panicked floating eyes + tiny bobbing hat!
+    if (isEaten) {
+      ctx.globalAlpha = 0.82;
+      ctx.strokeStyle = getHunterColor(h);
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath();
+      ctx.arc(0, -4, 5.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Eyes zooming home
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-2.1, -4, 2.2, 0, Math.PI * 2);
+      ctx.arc(2.1, -4, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-2.1 + d.x * 0.9, -4 + d.y * 0.9, 1.0, 0, Math.PI * 2);
+      ctx.arc(2.1 + d.x * 0.9, -4 + d.y * 0.9, 1.0, 0, Math.PI * 2);
+      ctx.fill();
+      // Floating hat hint
+      drawHunterHat(h, -9.5, getHunterColor(h), faceDir);
+      ctx.restore();
+      return;
+    }
+
+    ctx.translate(0, -bounce);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.beginPath();
+    ctx.ellipse(0, 11.2 + bounce, 6, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Limbs & body
+    ctx.strokeStyle = baseColor;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Legs
+    const legSpread = isFright ? 6.4 : 5.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 3);
+    ctx.lineTo(swing * legSpread, 11);
+    ctx.moveTo(0, 3);
+    ctx.lineTo(-swing * legSpread, 11);
+    ctx.stroke();
+
+    // Torso
+    ctx.beginPath();
+    ctx.moveTo(0, -3);
+    ctx.lineTo(0, 3.2);
+    ctx.stroke();
+
+    if (isFright) {
+      // Arms thrown straight UP waving in panic!
+      const wave = Math.sin(animTime * 22 + h.bobOffset) * 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -1.5);
+      ctx.lineTo(-5.5 + wave, -9.5);
+      ctx.moveTo(0, -1.5);
+      ctx.lineTo(5.5 - wave, -9.5);
+      ctx.stroke();
+
+      // Tiny sweat drop flying off head
+      ctx.fillStyle = '#bae6fd';
+      const dropY = -11 + ((animTime * 12 + h.bobOffset) % 5);
+      ctx.beginPath();
+      ctx.ellipse(6.5, dropY, 1.3, 2.2, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Normal hunter arms + signature prop/weapon!
+      const armReach = swing * 3.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -1.5);
+      ctx.lineTo(-armReach - faceDir * 2.5, 2.4);
+      ctx.moveTo(0, -1.5);
+      ctx.lineTo(faceDir * 5.2, -0.5 + swing * 1.1);
+      ctx.stroke();
+
+      // Distinct weapon silhouette per hunter
+      ctx.save();
+      ctx.translate(faceDir * 5.4, -0.5 + swing * 1.1);
+      ctx.strokeStyle = palette.isLight ? '#1e293b' : '#e2e8f0';
+      ctx.lineWidth = 1.6;
+      if (h.role === 'tracker') {
+        // Spear
+        ctx.beginPath();
+        ctx.moveTo(-faceDir * 2, 5);
+        ctx.lineTo(faceDir * 4.5, -7);
+        ctx.stroke();
+        ctx.fillStyle = baseColor;
+        ctx.beginPath();
+        ctx.moveTo(faceDir * 4.5, -7);
+        ctx.lineTo(faceDir * 2, -5.2);
+        ctx.lineTo(faceDir * 5.2, -4);
+        ctx.closePath();
+        ctx.fill();
+      } else if (h.role === 'flanker') {
+        // Catching Net
+        ctx.beginPath();
+        ctx.moveTo(-faceDir * 1.5, 5);
+        ctx.lineTo(faceDir * 3.5, -5.5);
+        ctx.stroke();
+        ctx.strokeStyle = baseColor;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(faceDir * 4.2, -7.2, 3.2, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (h.role === 'wildcard') {
+        // Baton
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(0, 1);
+        ctx.lineTo(faceDir * 4.5, -5.5);
+        ctx.stroke();
+      } else {
+        // Slick: mini magnifying glass / dagger glint
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(faceDir * 5, -3.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Head
+    ctx.fillStyle = baseColor;
+    ctx.strokeStyle = palette.heroInk;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, -7, 4.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Eyes
+    if (isFright) {
+      ctx.fillStyle = flashWhite ? '#0f172a' : palette.frightText;
+      ctx.beginPath();
+      ctx.arc(-1.8, -7.2, 1.35, 0, Math.PI * 2);
+      ctx.arc(1.8, -7.2, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+      // Wavy scared mouth
+      ctx.strokeStyle = flashWhite ? '#0f172a' : palette.frightText;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-2.5, -4.6);
+      ctx.lineTo(-1, -5.4);
+      ctx.lineTo(0.5, -4.6);
+      ctx.lineTo(2, -5.4);
+      ctx.stroke();
+    } else {
+      // Sharp tracking eyes
+      const lx = d.x * 1.1;
+      const ly = d.y * 0.9;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-1.6 + lx * 0.5, -7 + ly * 0.5, 1.55, 0, Math.PI * 2);
+      ctx.arc(1.6 + lx * 0.5, -7 + ly * 0.5, 1.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-1.6 + lx, -7 + ly, 0.85, 0, Math.PI * 2);
+      ctx.arc(1.6 + lx, -7 + ly, 0.85, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hat / gear
+      drawHunterHat(h, -10.8, baseColor, faceDir);
+    }
+
+    ctx.restore();
+  }
+
+  function drawHunterHat(h, yTop, color, faceDir) {
+    ctx.save();
+    ctx.fillStyle = palette.isLight ? '#1e293b' : '#0f172a';
+    ctx.strokeStyle = palette.isLight ? '#0f172a' : '#f8fafc';
+    ctx.lineWidth = 1.1;
+
+    if (h.hat === 'cap') {
+      // Peaked hunter cap
+      ctx.beginPath();
+      ctx.arc(0, yTop + 1.2, 4.3, Math.PI, 0);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-faceDir * 1.5, yTop + 1.2);
+      ctx.lineTo(faceDir * 6.5, yTop + 1.2);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (h.hat === 'fedora') {
+      // Slanted detective fedora
+      ctx.beginPath();
+      ctx.moveTo(-6, yTop + 1.5);
+      ctx.lineTo(6, yTop + 1.5);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(-3.6, yTop - 2.6, 7.2, 4.2, 1.2);
+      ctx.fill(); ctx.stroke();
+    } else if (h.hat === 'goggles') {
+      // Round forehead goggles
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath();
+      ctx.arc(-2, yTop + 2.2, 2.0, 0, Math.PI * 2);
+      ctx.arc(2, yTop + 2.2, 2.0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    } else if (h.hat === 'bucket') {
+      // Floppy bucket hat
+      ctx.beginPath();
+      ctx.moveTo(-6.2, yTop + 1.4);
+      ctx.lineTo(-3.2, yTop - 2.2);
+      ctx.lineTo(3.2, yTop - 2.2);
+      ctx.lineTo(6.2, yTop + 1.4);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    particles.forEach(p => {
+      const a = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(tx(p.x), ty(p.y), p.size * a + 0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawPopups() {
+    ctx.save();
+    ctx.font = 'bold 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    popups.forEach(pp => {
+      const a = Math.min(1, (pp.life / pp.maxLife) * 1.4);
+      const px = tx(pp.x);
+      const py = ty(pp.y);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = palette.popupBg;
+      const w = ctx.measureText(pp.text).width + 10;
+      ctx.beginPath();
+      ctx.roundRect(px - w / 2, py - 9, w, 18, 6);
+      ctx.fill();
+      ctx.fillStyle = pp.color;
+      ctx.fillText(pp.text, px, py + 0.5);
+    });
+    ctx.restore();
+  }
+
+  function render() {
+    drawBackground();
+    drawMaze();
+    drawDots();
+    drawBonus();
+    drawParticles();
+    hunters.forEach(drawHunter);
+    if (player) drawHeroStickman();
+    drawPopups();
+  }
+
+  // ==================== LOOP ====================
+  let lastTs = 0;
+  function frame(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.04, Math.max(0, (ts - lastTs) / 1000));
+    lastTs = ts;
+    update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  // ==================== INIT ====================
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+  refreshPalette();
+  parseMaze(selectedMazeKey);
+  resetEntities();
+  updateHUD();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
