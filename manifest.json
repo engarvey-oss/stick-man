@@ -1,13 +1,13 @@
 {
   "name": "Stick Man",
   "short_name": "Stick Man",
-  "description": "Outrun the four stick-man hunters, clear every ink dot, and grab power stars to flip the chase.",
+  "description": "Classic arcade maze chase game where you eat dots, grab power pellets, and outrun four stick-man hunters.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#faf6ee",
-  "theme_color": "#243041",
+  "background_color": "#04070d",
+  "theme_color": "#1d4ed8",
   "icons": [
     {
       "src": "icon-192.png",
