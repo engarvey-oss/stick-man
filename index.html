@@ -3,67 +3,67 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="Play Stick Man — a classic arcade maze chase game where you eat dots, grab power pellets, and outrun four stick-man hunters!" />
-  <meta name="theme-color" content="#04070d" />
+  <meta name="description" content="Play Stick Man: Dino Chase — explore the prehistoric park as the Dinosaur Hunter, collect amber drops, and outrun four dinosaurs!" />
+  <meta name="theme-color" content="#07120c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Stick Man" />
-  <meta property="og:title" content="Stick Man — Maze Chase Game" />
-  <meta property="og:description" content="Outrun the four stick-man hunters, clear every ink dot, and grab power stars to flip the chase." />
+  <meta property="og:title" content="Stick Man: Dino Chase" />
+  <meta property="og:description" content="Play as the Dinosaur Hunter, collect every amber drop, and outrun Rex, Raptor, Trike, and Steggo!" />
   <meta property="og:type" content="website" />
-  <title>Stick Man — Maze Chase Game</title>
+  <title>Stick Man: Dino Chase</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <style>
     :root {
-      --bg: #f1ece1;
-      --card: #fffdf9;
-      --border: #d6cfc0;
-      --fg: #18212f;
-      --muted: #5c687a;
-      --secondary: #ebe4d5;
-      --primary: #ea580c;
-      --primary-hover: #c2410c;
-      --primary-fg: #ffffff;
-      --overlay-bg: rgba(17, 24, 39, 0.56);
-      --shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      --bg: #e7e1cc;
+      --card: #f6f1e3;
+      --border: #a3b18a;
+      --fg: #1b2e21;
+      --muted: #4b604e;
+      --secondary: #d7e0cb;
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --primary-fg: #fffbeb;
+      --overlay-bg: rgba(12, 24, 16, 0.62);
+      --shadow: 0 12px 32px rgba(12, 24, 16, 0.22);
       --warning: #d97706;
-      --success: #059669;
+      --success: #15803d;
       --error: #dc2626;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #0f131a;
-        --card: #19202b;
-        --border: #2c3648;
-        --fg: #f1f5f9;
-        --muted: #94a3b8;
-        --secondary: #242e3e;
-        --primary: #f97316;
-        --primary-hover: #fb923c;
-        --primary-fg: #0f131a;
-        --overlay-bg: rgba(7, 10, 15, 0.68);
-        --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-        --warning: #fbbf24;
-        --success: #34d399;
+        --bg: #07120c;
+        --card: #0d1f15;
+        --border: #2a5c3f;
+        --fg: #f0fdf4;
+        --muted: #86efac;
+        --secondary: #163322;
+        --primary: #facc15;
+        --primary-hover: #fde047;
+        --primary-fg: #07120c;
+        --overlay-bg: rgba(3, 10, 6, 0.74);
+        --shadow: 0 14px 36px rgba(0, 0, 0, 0.68);
+        --warning: #facc15;
+        --success: #4ade80;
         --error: #f87171;
       }
     }
     :root[data-theme="dark"] {
-      --bg: #04070d;
-      --card: #0a1020;
-      --border: #1e3a8a;
-      --fg: #f8fafc;
-      --muted: #93c5fd;
-      --secondary: #122040;
+      --bg: #07120c;
+      --card: #0d1f15;
+      --border: #2a5c3f;
+      --fg: #f0fdf4;
+      --muted: #86efac;
+      --secondary: #163322;
       --primary: #facc15;
       --primary-hover: #fde047;
-      --primary-fg: #04070d;
-      --overlay-bg: rgba(2, 4, 10, 0.72);
-      --shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      --primary-fg: #07120c;
+      --overlay-bg: rgba(3, 10, 6, 0.74);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.68);
       --warning: #facc15;
-      --success: #34d399;
+      --success: #4ade80;
       --error: #f87171;
     }
 
@@ -544,7 +544,7 @@
         </span>
       </div>
       <div class="status-right tabular-nums">
-        <span id="dotsLeft">Dots: 176</span>
+        <span id="dotsLeft">Amber: 176</span>
         <span id="caughtVal">Caught: 0</span>
       </div>
     </div>
@@ -555,8 +555,9 @@
       <div id="startOverlay" class="overlay">
         <div class="modal">
           <div>
+            <div style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;background:var(--secondary);color:var(--primary);border:1px solid var(--border);margin-bottom:7px;">Dino Chase</div>
             <h1 class="modal-title">STICK MAN</h1>
-            <p class="modal-sub">Eat every dot in the maze, dodge the four stick-man hunters, and grab glowing power pellets to turn the tables!</p>
+            <p class="modal-sub">Explore the dino park as the Dinosaur Hunter, collect every amber drop, and grab glowing Power Amber to chase down the dinosaurs!</p>
           </div>
           <div class="maze-picker">
             <span class="maze-label">Select Maze</span>
@@ -582,8 +583,8 @@
       <div id="gameOverOverlay" class="overlay hidden">
         <div class="modal">
           <div>
-            <h2 id="gameOverTitle" class="modal-title modal-title-sm">CAUGHT!</h2>
-            <p id="gameOverSub" class="modal-sub">The hunters cornered you.</p>
+            <h2 id="gameOverTitle" class="modal-title modal-title-sm">CHOMPED!</h2>
+            <p id="gameOverSub" class="modal-sub">The dinosaurs caught the ranger.</p>
           </div>
           <div class="end-grid">
             <div class="end-cell"><span class="end-k">Score</span><span id="endScore" class="end-v tabular-nums">0</span></div>
@@ -602,10 +603,10 @@
 
     <div class="controls-bar">
       <div class="legend">
-        <div class="legend-item"><span class="swatch" style="background:#ff3b3b"></span><span class="hunter-name">Brutus</span><span class="hunter-role">Tracker</span></div>
-        <div class="legend-item"><span class="swatch" style="background:#ff77cc"></span><span class="hunter-name">Slick</span><span class="hunter-role">Ambusher</span></div>
-        <div class="legend-item"><span class="swatch" style="background:#22d3ee"></span><span class="hunter-name">Trapper</span><span class="hunter-role">Flanker</span></div>
-        <div class="legend-item"><span class="swatch" style="background:#fb923c"></span><span class="hunter-name">Drifter</span><span class="hunter-role">Wildcard</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#ef4444"></span><span class="hunter-name">Rex</span><span class="hunter-role">T-Rex</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#ec4899"></span><span class="hunter-name">Raptor</span><span class="hunter-role">Ambush</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#22d3ee"></span><span class="hunter-name">Trike</span><span class="hunter-role">Flank</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#fb923c"></span><span class="hunter-name">Steggo</span><span class="hunter-role">Roam</span></div>
       </div>
 
       <div class="dpad" aria-label="Directional controls">
@@ -709,17 +710,17 @@
 
   // Hunter definitions (distinct AI + distinct hats/weapons)
   const HUNTER_SPECS = [
-    { id: 'brutus',  name: 'Brutus',  role: 'tracker',  lightColor: '#dc2626', darkColor: '#ff3b3b', scatter: { x: COLS - 2, y: 1 },        releaseDots: 0,  releaseTime: 0.0, hat: 'cap' },
-    { id: 'slick',   name: 'Slick',   role: 'ambusher', lightColor: '#db2777', darkColor: '#ff77cc', scatter: { x: 1,        y: 1 },        releaseDots: 0,  releaseTime: 1.2, hat: 'fedora' },
-    { id: 'trapper', name: 'Trapper', role: 'flanker',  lightColor: '#0284c7', darkColor: '#22d3ee', scatter: { x: COLS - 2, y: ROWS - 2 }, releaseDots: 16, releaseTime: 4.0, hat: 'goggles' },
-    { id: 'drifter', name: 'Drifter', role: 'wildcard', lightColor: '#d97706', darkColor: '#fb923c', scatter: { x: 1,        y: ROWS - 2 }, releaseDots: 36, releaseTime: 7.2, hat: 'bucket' },
+    { id: 'rex',    name: 'Rex',    role: 'tracker',  species: 'trex',   lightColor: '#dc2626', darkColor: '#ef4444', scatter: { x: COLS - 2, y: 1 },        releaseDots: 0,  releaseTime: 0.0 },
+    { id: 'raptor', name: 'Raptor', role: 'ambusher', species: 'raptor', lightColor: '#db2777', darkColor: '#ec4899', scatter: { x: 1,        y: 1 },        releaseDots: 0,  releaseTime: 1.2 },
+    { id: 'trike',  name: 'Trike',  role: 'flanker',  species: 'trike',  lightColor: '#0d9488', darkColor: '#22d3ee', scatter: { x: COLS - 2, y: ROWS - 2 }, releaseDots: 16, releaseTime: 4.0 },
+    { id: 'steggo', name: 'Steggo', role: 'wildcard', species: 'steggo', lightColor: '#ea580c', darkColor: '#fb923c', scatter: { x: 1,        y: ROWS - 2 }, releaseDots: 36, releaseTime: 7.2 },
   ];
 
   const BONUS_ITEMS = [
-    { type: 'coffee',  label: 'Espresso', pts: 100 },
-    { type: 'sneaker', label: 'Sneaker',  pts: 300 },
-    { type: 'trophy',  label: 'Trophy',   pts: 500 },
-    { type: 'crown',   label: 'Crown',    pts: 1000 },
+    { type: 'fern',   label: 'Fern',    pts: 100 },
+    { type: 'egg',    label: 'Egg',     pts: 300 },
+    { type: 'amber',  label: 'Amber',   pts: 500 },
+    { type: 'fossil', label: 'Fossil',  pts: 1000 },
   ];
 
   // ==================== DOM REFERENCES ====================
@@ -795,58 +796,66 @@
     if (light) {
       palette = {
         isLight: true,
-        paper: '#faf6ee',
-        gridLine: 'rgba(100, 116, 139, 0.11)',
-        marginLine: 'rgba(220, 38, 38, 0.11)',
-        wallFill: '#e8e2d5',
-        wallStroke: '#243041',
-        wallFlash: '#059669',
-        door: '#b45309',
-        dot: '#334155',
-        dotHighlight: '#94a3b8',
-        power: '#d97706',
-        powerGlow: 'rgba(245, 158, 11, 0.25)',
-        heroInk: '#111827',
-        heroHead: '#facc15',
-        heroScarf: '#ea580c',
-        heroPowerAura: 'rgba(245, 158, 11, 0.30)',
+        paper: '#efe7d2',
+        gridLine: 'rgba(42, 75, 50, 0.08)',
+        marginLine: 'rgba(0, 0, 0, 0)',
+        wallFill: '#c9d6be',
+        wallStroke: '#23422c',
+        wallFlash: '#d97706',
+        door: '#d97706',
+        dot: '#d97706',
+        dotHighlight: '#fef3c7',
+        power: '#f59e0b',
+        powerGlow: 'rgba(245, 158, 11, 0.30)',
+        heroInk: '#1b2e21',
+        heroHead: '#fde68a',
+        heroVest: '#5a7d44',
+        heroHat: '#d6b888',
+        heroHatBand: '#78350f',
+        heroScarf: '#d97706',
+        heroPowerAura: 'rgba(245, 158, 11, 0.28)',
         heroPowerStroke: '#d97706',
-        frightBody: '#3b82f6',
+        frightBody: '#2563eb',
         frightFlash: '#dc2626',
         frightText: '#ffffff',
-        houseBg: 'rgba(148, 163, 184, 0.14)',
-        houseLabel: 'rgba(71, 85, 105, 0.55)',
-        popupBg: 'rgba(255,255,255,0.86)',
-        popupText: '#0f172a',
-        tunnelTint: 'rgba(100, 116, 139, 0.10)',
+        houseBg: 'rgba(35, 66, 44, 0.14)',
+        houseLabel: 'rgba(35, 66, 44, 0.55)',
+        fernTint: 'rgba(45, 106, 63, 0.12)',
+        popupBg: 'rgba(246,241,227,0.92)',
+        popupText: '#1b2e21',
+        tunnelTint: 'rgba(35, 66, 44, 0.10)',
       };
     } else {
       palette = {
         isLight: false,
-        paper: '#04070d',
-        gridLine: 'rgba(37, 99, 235, 0.0)',
+        paper: '#07120c',
+        gridLine: 'rgba(74, 222, 128, 0.04)',
         marginLine: 'rgba(0, 0, 0, 0)',
-        wallFill: '#0a1636',
-        wallStroke: '#3b82f6',
-        wallFlash: '#ffffff',
-        door: '#f9a8d4',
-        dot: '#fde68a',
+        wallFill: '#12291c',
+        wallStroke: '#4ade80',
+        wallFlash: '#facc15',
+        door: '#facc15',
+        dot: '#fbbf24',
         dotHighlight: '#fef9c3',
         power: '#facc15',
-        powerGlow: 'rgba(250, 204, 21, 0.30)',
-        heroInk: '#f8fafc',
-        heroHead: '#facc15',
+        powerGlow: 'rgba(250, 204, 21, 0.32)',
+        heroInk: '#f0fdf4',
+        heroHead: '#fde68a',
+        heroVest: '#84a95c',
+        heroHat: '#d6b888',
+        heroHatBand: '#78350f',
         heroScarf: '#facc15',
-        heroPowerAura: 'rgba(250, 204, 21, 0.26)',
+        heroPowerAura: 'rgba(250, 204, 21, 0.28)',
         heroPowerStroke: '#facc15',
         frightBody: '#2563eb',
         frightFlash: '#f8fafc',
         frightText: '#fef9c3',
-        houseBg: 'rgba(37, 99, 235, 0.08)',
-        houseLabel: 'rgba(147, 197, 253, 0.55)',
-        popupBg: 'rgba(4,7,13,0.9)',
+        houseBg: 'rgba(250, 204, 21, 0.08)',
+        houseLabel: 'rgba(134, 239, 172, 0.55)',
+        fernTint: 'rgba(74, 222, 128, 0.09)',
+        popupBg: 'rgba(7,18,12,0.92)',
         popupText: '#facc15',
-        tunnelTint: 'rgba(37, 99, 235, 0.08)',
+        tunnelTint: 'rgba(74, 222, 128, 0.07)',
       };
     }
     renderLives();
@@ -1171,12 +1180,12 @@
     let html = '';
     for (let i = 0; i < Math.max(0, lives); i++) {
       html += `<svg width="18" height="22" viewBox="0 0 18 22" class="shrink-0">
-        <circle cx="9" cy="6" r="3.6" fill="#facc15" stroke="${stroke}" stroke-width="1.5"/>
-        <path d="M9 9.5 L4.5 11.2" stroke="${scarf}" stroke-width="2" stroke-linecap="round"/>
-        <line x1="9" y1="9.5" x2="9" y2="15" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>
-        <line x1="9" y1="11.5" x2="13.5" y2="10" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="9" y1="15" x2="6" y2="20" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round"/>
-        <line x1="9" y1="15" x2="12.5" y2="19.5" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M4 5.5 Q9 1 14 5.5 Z" fill="#d6b888" stroke="#78350f" stroke-width="1.1"/>
+        <line x1="2.8" y1="5.6" x2="15.2" y2="5.6" stroke="#78350f" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="9" cy="8.2" r="2.7" fill="#fde68a" stroke="${stroke}" stroke-width="1.1"/>
+        <line x1="9" y1="11" x2="9" y2="16" stroke="#84a95c" stroke-width="3" stroke-linecap="round"/>
+        <line x1="9" y1="16" x2="6.2" y2="20.5" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="9" y1="16" x2="11.8" y2="20.5" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round"/>
       </svg>`;
     }
     livesDisplay.innerHTML = html;
@@ -1190,7 +1199,7 @@
     }
     bestVal.textContent = bestScore.toLocaleString();
     levelVal.textContent = String(level);
-    dotsLeftEl.textContent = `Dots: ${dotsRemaining}`;
+    dotsLeftEl.textContent = `Amber: ${dotsRemaining}`;
     caughtValEl.textContent = `Caught: ${huntersCaught}`;
     renderLives();
 
@@ -1210,7 +1219,7 @@
       powerBarWrap.classList.add('hidden');
       powerBarWrap.classList.remove('flex');
     } else if (frightTimer > 0 && (mode === 'playing' || mode === 'paused')) {
-      phaseLabel.textContent = 'Power Up!';
+      phaseLabel.textContent = 'Tranq Mode!';
       phaseDot.style.background = 'var(--warning)';
       powerBarWrap.classList.remove('hidden');
       powerBarWrap.classList.add('flex');
@@ -1232,7 +1241,7 @@
       powerBarWrap.classList.add('hidden');
       powerBarWrap.classList.remove('flex');
     } else if (mode === 'dying') {
-      phaseLabel.textContent = 'Caught!';
+      phaseLabel.textContent = 'Chomped!';
       phaseDot.style.background = 'var(--error)';
     } else if (mode === 'gameover') {
       phaseLabel.textContent = 'Game Over';
@@ -1393,7 +1402,7 @@
       moonIcon.classList.toggle('hidden', !isLight);
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#faf6ee' : '#04070d');
+    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#efe7d2' : '#07120c');
   }
   try {
     const savedTheme = localStorage.getItem('stick_man_theme_v1');
@@ -1941,8 +1950,8 @@
           endScore.textContent = score.toLocaleString();
           endBest.textContent = bestScore.toLocaleString();
           endCaught.textContent = String(huntersCaught);
-          gameOverTitle.textContent = 'CAUGHT!';
-          gameOverSub.textContent = `You reached Level ${level} with ${dotsEaten} dots cleared.`;
+          gameOverTitle.textContent = 'CHOMPED!';
+          gameOverSub.textContent = `You reached Level ${level} with ${dotsEaten} amber drops collected.`;
           showOverlay(gameOverOverlay);
           updateHUD();
         } else {
@@ -2050,13 +2059,35 @@
     ctx.fillRect(0, tunnelRow * TILE, TILE * 2.5, TILE);
     ctx.fillRect((COLS - 2.5) * TILE, tunnelRow * TILE, TILE * 2.5, TILE);
 
-    // Hunter house floor tint & subtle label
+    // Subtle dino paddock floor tint
     if (houseTiles.length > 0) {
       ctx.fillStyle = palette.houseBg;
       const hx = (houseCenter.x - 1) * TILE;
       const hy = houseCenter.y * TILE;
       ctx.fillRect(hx, hy, TILE * 3, TILE);
     }
+
+    // Subtle prehistoric fern fronds tucked inside corner wall pockets
+    ctx.save();
+    ctx.fillStyle = palette.fernTint || 'rgba(74, 222, 128, 0.08)';
+    const fernSpots = [
+      { x: 12, y: 12, rot: 0.4 },
+      { x: LOGICAL_W - 12, y: 12, rot: 2.7 },
+      { x: 12, y: LOGICAL_H - 12, rot: -0.4 },
+      { x: LOGICAL_W - 12, y: LOGICAL_H - 12, rot: -2.7 },
+    ];
+    fernSpots.forEach(f => {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      ctx.beginPath();
+      ctx.ellipse(9, 0, 10, 3.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(5, -5, 7, 2.5, -0.5, 0, Math.PI * 2);
+      ctx.ellipse(5, 5, 7, 2.5, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+    ctx.restore();
   }
 
   function drawMaze() {
@@ -2189,15 +2220,24 @@
           ctx.arc(0, 0, 10.5 * pulse, 0, Math.PI * 2);
           ctx.fill();
 
-          // Classic pulsing arcade Power Pellet
+          // Glowing Fossilized Power Amber Egg!
           ctx.scale(pulse, pulse);
           ctx.fillStyle = palette.power;
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, 6.2, 8.2, 0, 0, Math.PI * 2);
           ctx.fill();
+          ctx.stroke();
+          // Tiny fossil mosquito/speck inside amber
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath();
+          ctx.ellipse(0.5, 0.5, 1.4, 2.1, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+          // Glossy highlight
           ctx.fillStyle = palette.dotHighlight;
           ctx.beginPath();
-          ctx.arc(-2, -2, 2.1, 0, Math.PI * 2);
+          ctx.ellipse(-2.1, -3.1, 1.5, 2.4, -0.35, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
@@ -2219,52 +2259,48 @@
     ctx.arc(0, 0, 12, 0, Math.PI * 2);
     ctx.fill();
 
-    if (bonus.type === 'coffee') {
-      // Cup
-      ctx.fillStyle = '#fef3c7';
-      ctx.strokeStyle = '#78350f';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.roundRect(-6, -3, 11, 9, 2);
-      ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(6, 1.5, 2.5, -Math.PI/2, Math.PI/2);
-      ctx.stroke();
-      // Steam
-      ctx.strokeStyle = palette.heroInk;
+    if (bonus.type === 'fern') {
+      ctx.fillStyle = '#22c55e';
+      ctx.strokeStyle = '#14532d';
       ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.moveTo(-2, -6); ctx.quadraticCurveTo(-4, -9, -1, -11);
-      ctx.moveTo(2, -6);  ctx.quadraticCurveTo(4, -9, 1, -11);
-      ctx.stroke();
-    } else if (bonus.type === 'sneaker') {
-      ctx.fillStyle = '#ef4444';
-      ctx.strokeStyle = palette.heroInk;
+      ctx.moveTo(0, 7);
+      ctx.quadraticCurveTo(-8, 1, 0, -8);
+      ctx.quadraticCurveTo(8, 1, 0, 7);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 7); ctx.lineTo(0, -6); ctx.stroke();
+    } else if (bonus.type === 'egg') {
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#78350f';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(-8, 4); ctx.lineTo(-8, -2); ctx.lineTo(-2, -5);
-      ctx.lineTo(2, 0); ctx.lineTo(9, 1); ctx.lineTo(9, 5); ctx.closePath();
+      ctx.ellipse(0, 0.5, 6, 8, 0, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = '#fef9c3';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(9, 4); ctx.stroke();
-    } else if (bonus.type === 'trophy') {
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath(); ctx.arc(-2, -1, 1.8, 0, Math.PI * 2); ctx.arc(2.2, 2.5, 1.5, 0, Math.PI * 2); ctx.fill();
+    } else if (bonus.type === 'amber') {
       ctx.fillStyle = '#f59e0b';
       ctx.strokeStyle = '#78350f';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(-6, -6); ctx.lineTo(6, -6); ctx.lineTo(4, 2); ctx.lineTo(-4, 2); ctx.closePath();
+      ctx.moveTo(0, -8); ctx.lineTo(7, -1); ctx.lineTo(4, 7); ctx.lineTo(-4, 7); ctx.lineTo(-7, -1);
+      ctx.closePath();
       ctx.fill(); ctx.stroke();
-      ctx.fillRect(-1.5, 2, 3, 4);
-      ctx.fillRect(-5, 6, 10, 2.5);
+      ctx.fillStyle = '#fef9c3';
+      ctx.beginPath(); ctx.arc(-2, -2, 1.7, 0, Math.PI * 2); ctx.fill();
     } else {
-      ctx.fillStyle = '#fbbf24';
-      ctx.strokeStyle = '#78350f';
-      ctx.lineWidth = 1.5;
+      // Fossil skull
+      ctx.fillStyle = '#f5f5f4';
+      ctx.strokeStyle = '#44403c';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(-8, 5); ctx.lineTo(-8, -4); ctx.lineTo(-3, 0);
-      ctx.lineTo(0, -6); ctx.lineTo(3, 0); ctx.lineTo(8, -4); ctx.lineTo(8, 5); ctx.closePath();
+      ctx.arc(0, -1, 6, Math.PI, 0);
+      ctx.lineTo(7, 3); ctx.lineTo(3, 3); ctx.lineTo(3, 6);
+      ctx.lineTo(-3, 6); ctx.lineTo(-3, 3); ctx.lineTo(-6, 3);
+      ctx.closePath();
       ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath(); ctx.arc(-2, -1.5, 1.3, 0, Math.PI * 2); ctx.arc(2.4, -1.5, 1.3, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -2340,74 +2376,111 @@
     ctx.lineTo(leg2X, 11.2 - Math.max(0, -swing) * 1.8);
     ctx.stroke();
 
-    // Torso
+    // Olive Ranger Vest Torso
+    ctx.strokeStyle = palette.heroVest || '#84a95c';
+    ctx.lineWidth = 4.6;
     ctx.beginPath();
-    ctx.moveTo(0, -3);
-    ctx.lineTo(0, 3.2);
+    ctx.moveTo(0, -2.8);
+    ctx.lineTo(0, 3.3);
     ctx.stroke();
-
-    // Arms
-    const arm1X = -swing * 5.2;
-    const arm2X = swing * 5.2;
-    ctx.beginPath();
-    ctx.moveTo(0, -1.6);
-    ctx.lineTo(arm1X, 2.2 - Math.abs(arm1X) * 0.2);
-    ctx.moveTo(0, -1.6);
-    ctx.lineTo(arm2X, 2.2 - Math.abs(arm2X) * 0.2);
-    ctx.stroke();
-
-    // Head (classic Pac-Man yellow chomp head on Stick Man body!)
-    const mouthAngle = (mode !== 'dying' && (isMoving || player.chompTimer > 0))
-      ? 0.16 + Math.abs(Math.sin(animTime * 15)) * 0.52
-      : 0.12;
-    const chompDir = player.dir === 'up' ? -Math.PI / 2
-      : player.dir === 'down' ? Math.PI / 2
-      : player.dir === 'left' ? Math.PI
-      : (faceDir < 0 ? Math.PI : 0);
-
-    ctx.fillStyle = palette.heroHead || '#facc15';
-    ctx.strokeStyle = palette.isLight ? '#111827' : '#04070d';
+    ctx.strokeStyle = ink;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    if (mode === 'dying') {
-      ctx.arc(0, -7.2, 5.8, 0, Math.PI * 2);
-    } else {
-      ctx.moveTo(0, -7.2);
-      ctx.arc(0, -7.2, 5.8, chompDir + mouthAngle, chompDir + Math.PI * 2 - mouthAngle);
-      ctx.closePath();
+    ctx.moveTo(0, -2.8);
+    ctx.lineTo(0, 3.3);
+    ctx.stroke();
+
+    // Arms + compact explorer flashlight / tranq marker pointing ahead
+    const arm1X = -swing * 4.4;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -1.6);
+    ctx.lineTo(arm1X, 2.3);
+    ctx.moveTo(0, -1.6);
+    ctx.lineTo(faceDir * 5.8, -0.5);
+    ctx.stroke();
+
+    // Flashlight beam hint (stronger golden glow during Tranq Mode!)
+    if (mode !== 'dying') {
+      const fCol = powered ? '#facc15' : '#cbd5e1';
+      ctx.fillStyle = fCol;
+      ctx.fillRect(faceDir * 5.4 - 1.5, -1.8, 3.6, 2.6);
+      if (powered) {
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+        ctx.beginPath();
+        ctx.moveTo(faceDir * 7, -0.5);
+        ctx.lineTo(faceDir * 16, -5.5);
+        ctx.lineTo(faceDir * 16, 4.5);
+        ctx.closePath();
+        ctx.fill();
+      }
     }
+
+    // Hunter Head
+    ctx.fillStyle = palette.heroHead || '#fde68a';
+    ctx.strokeStyle = palette.isLight ? '#1b2e21' : '#07120c';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, -6.6, 4.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Eye
+    // Eyes
+    const lookX = player.dir === 'left' ? -1.2 : player.dir === 'right' ? 1.2 : faceDir * 0.9;
+    const lookY = player.dir === 'up' ? -1.0 : player.dir === 'down' ? 0.9 : 0;
     if (mode === 'dying') {
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#1b2e21';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(-2.4, -8.8); ctx.lineTo(-0.4, -6.8);
-      ctx.moveTo(-0.4, -8.8); ctx.lineTo(-2.4, -6.8);
-      ctx.moveTo(0.8, -8.8); ctx.lineTo(2.8, -6.8);
-      ctx.moveTo(2.8, -8.8); ctx.lineTo(0.8, -6.8);
+      ctx.moveTo(-2.3, -7.8); ctx.lineTo(-0.5, -6.0);
+      ctx.moveTo(-0.5, -7.8); ctx.lineTo(-2.3, -6.0);
+      ctx.moveTo(0.7, -7.8); ctx.lineTo(2.5, -6.0);
+      ctx.moveTo(2.5, -7.8); ctx.lineTo(0.7, -6.0);
       ctx.stroke();
     } else {
-      const eyeX = player.dir === 'up' ? 2.2 : player.dir === 'down' ? 2.2 : faceDir * 0.6;
-      const eyeY = player.dir === 'up' ? -7.2 : player.dir === 'down' ? -7.2 : -9.8;
-      ctx.fillStyle = '#111827';
+      ctx.fillStyle = '#1b2e21';
       ctx.beginPath();
-      ctx.arc(eyeX, eyeY, 1.15, 0, Math.PI * 2);
+      ctx.arc(-1.1 + lookX, -6.4 + lookY, 1.0, 0, Math.PI * 2);
+      ctx.arc(1.7 + lookX, -6.4 + lookY, 1.0, 0, Math.PI * 2);
       ctx.fill();
+      // Determined brows in Tranq Mode
+      if (powered) {
+        ctx.strokeStyle = '#1b2e21';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-2.5 + lookX, -8.5); ctx.lineTo(-0.2 + lookX, -7.6);
+        ctx.moveTo(2.9 + lookX, -8.5); ctx.lineTo(0.8 + lookX, -7.6);
+        ctx.stroke();
+      }
     }
+
+    // Iconic Khaki Safari / Dinosaur Hunter Pith Helmet!
+    const hatY = -9.6;
+    ctx.fillStyle = palette.heroHat || '#d6b888';
+    ctx.strokeStyle = palette.heroHatBand || '#78350f';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, hatY + 0.5, 4.9, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-7.2, hatY + 0.5);
+    ctx.lineTo(7.2, hatY + 0.5);
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
 
     ctx.restore();
   }
 
-  // ==================== STICK-MAN HUNTERS ====================
+  // ==================== DINOSAURS ====================
   function drawHunter(h) {
     const cx = tx(h.x);
     let cy = ty(h.y);
 
     if (h.state === 'waiting' || h.state === 'reviving') {
-      cy += Math.sin(animTime * 6 + h.bobOffset) * 2.5;
+      cy += Math.sin(animTime * 6 + h.bobOffset) * 2.2;
     }
 
     const isFright = h.state === 'frightened';
@@ -2416,236 +2489,267 @@
     const baseColor = isFright
       ? (flashWhite ? palette.frightFlash : palette.frightBody)
       : getHunterColor(h);
+    const outline = isFright
+      ? (flashWhite ? '#1e293b' : '#dbeafe')
+      : (palette.isLight ? '#1b2e21' : '#050c08');
 
     const d = DIRS[h.dir] || DIRS.left;
     const faceDir = d.x < 0 ? -1 : 1;
-    const swing = Math.sin(h.walkPhase);
+    const step = Math.sin(h.walkPhase);
     const bounce = Math.abs(Math.cos(h.walkPhase)) * 1.4;
+    const tailWag = Math.sin(h.walkPhase * 0.9) * 2.2;
 
     ctx.save();
     ctx.translate(cx, cy);
 
-    // Eaten state: zipping back as wide panicked floating eyes + tiny bobbing hat!
+    // Tranquilized / returning to Dino Paddock: floating dizzy eyes + tiny dino crest!
     if (isEaten) {
-      ctx.globalAlpha = 0.82;
+      ctx.globalAlpha = 0.85;
       ctx.strokeStyle = getHunterColor(h);
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.5;
       ctx.setLineDash([2, 2]);
       ctx.beginPath();
-      ctx.arc(0, -4, 5.2, 0, Math.PI * 2);
+      ctx.ellipse(0, -1, 7.5, 5.5, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
-      // Eyes zooming home
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(-2.1, -4, 2.2, 0, Math.PI * 2);
-      ctx.arc(2.1, -4, 2.2, 0, Math.PI * 2);
+      ctx.arc(-2.5, -2, 2.3, 0, Math.PI * 2);
+      ctx.arc(2.5, -2, 2.3, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
-      ctx.arc(-2.1 + d.x * 0.9, -4 + d.y * 0.9, 1.0, 0, Math.PI * 2);
-      ctx.arc(2.1 + d.x * 0.9, -4 + d.y * 0.9, 1.0, 0, Math.PI * 2);
+      ctx.arc(-2.5 + d.x * 0.9, -2 + d.y * 0.9, 1.0, 0, Math.PI * 2);
+      ctx.arc(2.5 + d.x * 0.9, -2 + d.y * 0.9, 1.0, 0, Math.PI * 2);
       ctx.fill();
-      // Floating hat hint
-      drawHunterHat(h, -9.5, getHunterColor(h), faceDir);
       ctx.restore();
       return;
     }
 
+    // Shadow on jungle floor
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 10.6, 8.2, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Flip horizontally to face movement direction!
     ctx.translate(0, -bounce);
+    ctx.scale(faceDir, 1);
 
-    // Shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.12)';
-    ctx.beginPath();
-    ctx.ellipse(0, 11.2 + bounce, 6, 2, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Limbs & body
-    ctx.strokeStyle = baseColor;
-    ctx.lineWidth = 2.4;
-    ctx.lineCap = 'round';
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 1.3;
     ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
 
-    // Legs
-    const legSpread = isFright ? 6.4 : 5.2;
-    ctx.beginPath();
-    ctx.moveTo(0, 3);
-    ctx.lineTo(swing * legSpread, 11);
-    ctx.moveTo(0, 3);
-    ctx.lineTo(-swing * legSpread, 11);
-    ctx.stroke();
+    const sp = h.species || 'trex';
 
-    // Torso
-    ctx.beginPath();
-    ctx.moveTo(0, -3);
-    ctx.lineTo(0, 3.2);
-    ctx.stroke();
-
-    if (isFright) {
-      // Arms thrown straight UP waving in panic!
-      const wave = Math.sin(animTime * 22 + h.bobOffset) * 2.5;
+    if (sp === 'trex') {
+      // Heavy wagging tail
+      ctx.fillStyle = baseColor;
       ctx.beginPath();
-      ctx.moveTo(0, -1.5);
-      ctx.lineTo(-5.5 + wave, -9.5);
-      ctx.moveTo(0, -1.5);
-      ctx.lineTo(5.5 - wave, -9.5);
+      ctx.moveTo(-2, 3);
+      ctx.lineTo(-12.5, -1 + tailWag * 0.5);
+      ctx.lineTo(-11.5, 3.5 + tailWag * 0.4);
+      ctx.lineTo(-2, 6);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Back & front muscular legs
+      ctx.beginPath();
+      ctx.roundRect(-4.5 - step * 2.2, 4.5, 3.8, 6.2, 1.4);
+      ctx.roundRect(0.2 + step * 2.2, 4.5, 3.8, 6.2, 1.4);
+      ctx.fill(); ctx.stroke();
+
+      // Upright torso
+      ctx.beginPath();
+      ctx.ellipse(-1, 1.5, 5.2, 5.6, 0.15, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Tiny T-Rex arm
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(3.2, 1.2);
+      ctx.lineTo(6.2, 2.4);
       ctx.stroke();
 
-      // Tiny sweat drop flying off head
-      ctx.fillStyle = '#bae6fd';
-      const dropY = -11 + ((animTime * 12 + h.bobOffset) % 5);
+      // Massive boxy T-Rex head & jaw!
+      ctx.lineWidth = 1.3;
+      ctx.fillStyle = baseColor;
       ctx.beginPath();
-      ctx.ellipse(6.5, dropY, 1.3, 2.2, 0.3, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      // Normal hunter arms + signature prop/weapon!
-      const armReach = swing * 3.5;
+      ctx.roundRect(-2.5, -10.5, 13.5, 6.8, 2.2);
+      ctx.fill(); ctx.stroke();
+      // Lower jaw opening slightly!
+      const jawOpen = isFright ? 1.5 : (0.6 + Math.abs(Math.sin(animTime * 8 + h.bobOffset)) * 1.4);
       ctx.beginPath();
-      ctx.moveTo(0, -1.5);
-      ctx.lineTo(-armReach - faceDir * 2.5, 2.4);
-      ctx.moveTo(0, -1.5);
-      ctx.lineTo(faceDir * 5.2, -0.5 + swing * 1.1);
-      ctx.stroke();
-
-      // Distinct weapon silhouette per hunter
-      ctx.save();
-      ctx.translate(faceDir * 5.4, -0.5 + swing * 1.1);
-      ctx.strokeStyle = palette.isLight ? '#1e293b' : '#e2e8f0';
-      ctx.lineWidth = 1.6;
-      if (h.role === 'tracker') {
-        // Spear
-        ctx.beginPath();
-        ctx.moveTo(-faceDir * 2, 5);
-        ctx.lineTo(faceDir * 4.5, -7);
-        ctx.stroke();
-        ctx.fillStyle = baseColor;
-        ctx.beginPath();
-        ctx.moveTo(faceDir * 4.5, -7);
-        ctx.lineTo(faceDir * 2, -5.2);
-        ctx.lineTo(faceDir * 5.2, -4);
-        ctx.closePath();
-        ctx.fill();
-      } else if (h.role === 'flanker') {
-        // Catching Net
-        ctx.beginPath();
-        ctx.moveTo(-faceDir * 1.5, 5);
-        ctx.lineTo(faceDir * 3.5, -5.5);
-        ctx.stroke();
-        ctx.strokeStyle = baseColor;
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.arc(faceDir * 4.2, -7.2, 3.2, 0, Math.PI * 2);
-        ctx.stroke();
-      } else if (h.role === 'wildcard') {
-        // Baton
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(0, 1);
-        ctx.lineTo(faceDir * 4.5, -5.5);
-        ctx.stroke();
-      } else {
-        // Slick: mini magnifying glass / dagger glint
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(faceDir * 5, -3.5);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    // Head
-    ctx.fillStyle = baseColor;
-    ctx.strokeStyle = palette.heroInk;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(0, -7, 4.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Eyes
-    if (isFright) {
-      ctx.fillStyle = flashWhite ? '#0f172a' : palette.frightText;
-      ctx.beginPath();
-      ctx.arc(-1.8, -7.2, 1.35, 0, Math.PI * 2);
-      ctx.arc(1.8, -7.2, 1.35, 0, Math.PI * 2);
-      ctx.fill();
-      // Wavy scared mouth
-      ctx.strokeStyle = flashWhite ? '#0f172a' : palette.frightText;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-2.5, -4.6);
-      ctx.lineTo(-1, -5.4);
-      ctx.lineTo(0.5, -4.6);
-      ctx.lineTo(2, -5.4);
-      ctx.stroke();
-    } else {
-      // Sharp tracking eyes
-      const lx = d.x * 1.1;
-      const ly = d.y * 0.9;
+      ctx.roundRect(1.5, -4.0 + jawOpen * 0.5, 8.8, 3.0, 1.2);
+      ctx.fill(); ctx.stroke();
+      // Little white sharp teeth
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(-1.6 + lx * 0.5, -7 + ly * 0.5, 1.55, 0, Math.PI * 2);
-      ctx.arc(1.6 + lx * 0.5, -7 + ly * 0.5, 1.55, 0, Math.PI * 2);
+      ctx.moveTo(4.0, -3.9); ctx.lineTo(5.0, -1.8); ctx.lineTo(6.0, -3.9);
+      ctx.moveTo(7.0, -3.9); ctx.lineTo(8.0, -1.8); ctx.lineTo(9.0, -3.9);
+      ctx.fill();
+    } else if (sp === 'raptor') {
+      // Sleek long tail
+      ctx.fillStyle = baseColor;
+      ctx.beginPath();
+      ctx.moveTo(-2, 0.5);
+      ctx.lineTo(-13.5, -3 + tailWag * 0.7);
+      ctx.lineTo(-13.0, 0.2 + tailWag * 0.6);
+      ctx.lineTo(-2, 4);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Agile running legs
+      ctx.beginPath();
+      ctx.roundRect(-4.0 - step * 3.0, 4.0, 2.9, 6.8, 1.2);
+      ctx.roundRect(0.6 + step * 3.0, 4.0, 2.9, 6.8, 1.2);
+      ctx.fill(); ctx.stroke();
+
+      // Forward-leaning sleek body
+      ctx.beginPath();
+      ctx.ellipse(0, 1.2, 5.5, 4.0, -0.25, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Curved neck & pointed Velociraptor head
+      ctx.beginPath();
+      ctx.moveTo(1.5, -1);
+      ctx.lineTo(4.2, -9.2);
+      ctx.lineTo(12.2, -7.2);
+      ctx.lineTo(11.4, -4.4);
+      ctx.lineTo(5.2, -3.2);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Cool feathered head crest!
+      ctx.fillStyle = isFright ? baseColor : '#fef08a';
+      ctx.beginPath();
+      ctx.moveTo(3.8, -8.8); ctx.lineTo(-1.0, -11.5); ctx.lineTo(2.4, -7.2);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else if (sp === 'trike') {
+      // Sturdy tail
+      ctx.fillStyle = baseColor;
+      ctx.beginPath();
+      ctx.moveTo(-5, 2);
+      ctx.lineTo(-12.5, 4.5 + tailWag * 0.35);
+      ctx.lineTo(-5, 5.5);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Four chunky Triceratops legs
+      ctx.beginPath();
+      ctx.roundRect(-6.8 + step * 1.6, 5.0, 3.0, 5.5, 1.2);
+      ctx.roundRect(-2.5 - step * 1.6, 5.0, 3.0, 5.5, 1.2);
+      ctx.roundRect(1.8 + step * 1.6, 5.0, 3.0, 5.5, 1.2);
+      ctx.fill(); ctx.stroke();
+
+      // Rounded armored body
+      ctx.beginPath();
+      ctx.ellipse(-1, 2.2, 6.8, 5.0, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Iconic Frilled Neck Shield!
+      ctx.fillStyle = baseColor;
+      ctx.beginPath();
+      ctx.arc(3.0, -4.2, 6.2, -Math.PI * 0.9, Math.PI * 0.15);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Snout
+      ctx.beginPath();
+      ctx.roundRect(2.0, -5.2, 8.6, 5.6, 2.0);
+      ctx.fill(); ctx.stroke();
+
+      // Three crisp white horns!
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(5.6, -5.0); ctx.lineTo(10.8, -8.8); ctx.lineTo(7.4, -3.5); ctx.closePath();
+      ctx.moveTo(8.5, -4.6); ctx.lineTo(12.2, -6.5); ctx.lineTo(9.8, -2.8); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else {
+      // Steggo (Stegosaurus!)
+      ctx.fillStyle = baseColor;
+      // Spiky tail
+      ctx.beginPath();
+      ctx.moveTo(-5, 2.2);
+      ctx.lineTo(-13.2, 1.8 + tailWag * 0.4);
+      ctx.lineTo(-5.5, 5.5);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Little tail spikes
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.moveTo(-11.2, 1.8 + tailWag * 0.4); ctx.lineTo(-12.5, -2.2 + tailWag * 0.4); ctx.lineTo(-9.5, 1.6 + tailWag * 0.4);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Iconic diamond dorsal plates along curved back!
+      ctx.fillStyle = isFright ? baseColor : '#fde047';
+      [[-5.0, -3.0], [-1.5, -5.4], [2.2, -4.4]].forEach(([px, py]) => {
+        ctx.beginPath();
+        ctx.moveTo(px - 2.3, py + 3.0);
+        ctx.lineTo(px, py - 2.8);
+        ctx.lineTo(px + 2.3, py + 3.0);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      });
+
+      // Sturdy legs
+      ctx.fillStyle = baseColor;
+      ctx.beginPath();
+      ctx.roundRect(-6.0 + step * 1.6, 5.0, 3.0, 5.5, 1.2);
+      ctx.roundRect(1.0 - step * 1.6, 5.0, 3.0, 5.5, 1.2);
+      ctx.fill(); ctx.stroke();
+
+      // Domed Stegosaurus body
+      ctx.beginPath();
+      ctx.ellipse(-0.8, 2.6, 7.2, 5.2, 0, Math.PI, 0);
+      ctx.lineTo(6.4, 5.4); ctx.lineTo(-8.0, 5.4);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Cute small head sticking forward
+      ctx.beginPath();
+      ctx.roundRect(5.2, -1.0, 6.2, 4.6, 2.2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Eye positioning per species
+    const eyePos = sp === 'trex'   ? { x: 4.8, y: -7.8 }
+                 : sp === 'raptor' ? { x: 6.4, y: -6.8 }
+                 : sp === 'trike'  ? { x: 5.5, y: -3.2 }
+                 :                   { x: 8.6, y: 0.6 };
+
+    if (isFright) {
+      // Wide panicked dino eye + flying sweat drop!
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(eyePos.x, eyePos.y, 2.1, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
-      ctx.arc(-1.6 + lx, -7 + ly, 0.85, 0, Math.PI * 2);
-      ctx.arc(1.6 + lx, -7 + ly, 0.85, 0, Math.PI * 2);
+      ctx.arc(eyePos.x + 0.5, eyePos.y, 0.9, 0, Math.PI * 2);
       ctx.fill();
-
-      // Hat / gear
-      drawHunterHat(h, -10.8, baseColor, faceDir);
-    }
-
-    ctx.restore();
-  }
-
-  function drawHunterHat(h, yTop, color, faceDir) {
-    ctx.save();
-    ctx.fillStyle = palette.isLight ? '#1e293b' : '#0f172a';
-    ctx.strokeStyle = palette.isLight ? '#0f172a' : '#f8fafc';
-    ctx.lineWidth = 1.1;
-
-    if (h.hat === 'cap') {
-      // Peaked hunter cap
-      ctx.beginPath();
-      ctx.arc(0, yTop + 1.2, 4.3, Math.PI, 0);
-      ctx.closePath();
-      ctx.fillStyle = color;
-      ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-faceDir * 1.5, yTop + 1.2);
-      ctx.lineTo(faceDir * 6.5, yTop + 1.2);
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    } else if (h.hat === 'fedora') {
-      // Slanted detective fedora
-      ctx.beginPath();
-      ctx.moveTo(-6, yTop + 1.5);
-      ctx.lineTo(6, yTop + 1.5);
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.roundRect(-3.6, yTop - 2.6, 7.2, 4.2, 1.2);
-      ctx.fill(); ctx.stroke();
-    } else if (h.hat === 'goggles') {
-      // Round forehead goggles
+      // Sweat drop
       ctx.fillStyle = '#bae6fd';
+      const dropY = eyePos.y - 3 + ((animTime * 11 + h.bobOffset) % 5);
       ctx.beginPath();
-      ctx.arc(-2, yTop + 2.2, 2.0, 0, Math.PI * 2);
-      ctx.arc(2, yTop + 2.2, 2.0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-    } else if (h.hat === 'bucket') {
-      // Floppy bucket hat
+      ctx.ellipse(eyePos.x + 3.5, dropY, 1.2, 2.0, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Fierce bright reptile eye
+      ctx.fillStyle = '#fef9c3';
       ctx.beginPath();
-      ctx.moveTo(-6.2, yTop + 1.4);
-      ctx.lineTo(-3.2, yTop - 2.2);
-      ctx.lineTo(3.2, yTop - 2.2);
-      ctx.lineTo(6.2, yTop + 1.4);
-      ctx.closePath();
-      ctx.fillStyle = color;
-      ctx.fill(); ctx.stroke();
+      ctx.arc(eyePos.x, eyePos.y, 1.75, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.ellipse(eyePos.x + 0.45, eyePos.y, 0.72, 1.15, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
+
     ctx.restore();
   }
 

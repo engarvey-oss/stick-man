@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stick-man-v2';
+const CACHE_NAME = 'stick-man-v3';
 const ASSETS = [
   './',
   './index.html',

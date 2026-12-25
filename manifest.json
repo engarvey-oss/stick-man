@@ -1,13 +1,13 @@
 {
-  "name": "Stick Man",
+  "name": "Stick Man: Dino Chase",
   "short_name": "Stick Man",
-  "description": "Classic arcade maze chase game where you eat dots, grab power pellets, and outrun four stick-man hunters.",
+  "description": "Explore the prehistoric park as the Dinosaur Hunter, collect amber drops, and outrun Rex, Raptor, Trike, and Steggo!",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#04070d",
-  "theme_color": "#1d4ed8",
+  "background_color": "#07120c",
+  "theme_color": "#15803d",
   "icons": [
     {
       "src": "icon-192.png",
